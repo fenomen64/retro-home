@@ -137,6 +137,28 @@ class HomeLayoutTest {
         assertEquals("a/a", r.single().app)
     }
 
+    @Test fun ghostIconsFreeTheirCells() {
+        // a/a — удалённое приложение, b/Old — у пакета сменилась activity, s/s — на карте памяти
+        val items = listOf(
+            app(1, 0, 0, 0, "x/x"), app(2, 0, 1, 0, "a/a"), app(3, 0, 2, 0, "b/Old"),
+            HomeItem(4, 0, 3, 0, folderName = "F", folderApps = listOf("a/a", "y/y")),
+            app(5, 0, 0, 1, "s/s"),
+        )
+        val installed = setOf("x/x", "y/y", "b/New")
+        val (r, stale) = HomeLayout.dropGhosts(items, installed) { it != "s/s" }
+        assertEquals(setOf("a/a", "b/Old"), stale)
+        assertEquals(null, HomeLayout.itemAt(r, 0, 1, 0))
+        assertEquals("y/y", HomeLayout.itemAt(r, 0, 3, 0)!!.app)
+        assertEquals("s/s", HomeLayout.itemAt(r, 0, 0, 1)!!.app)
+        // новое приложение встаёт в первую освободившуюся клетку, а не перескакивает её
+        val (added, _) = HomeLayout.addApp(r, 1, "b/New", 0, 4, 4)
+        assertEquals(1 to 0, added.first { it.app == "b/New" }.let { it.x to it.y })
+        // перетаскивание на освободившуюся клетку не создаёт папку
+        val moved = HomeLayout.move(r, 1, 0, 2, 0, "F", 4, 4)
+        assertEquals("x/x", HomeLayout.itemAt(moved, 0, 2, 0)!!.app)
+        assertTrue(moved.none { it.isFolder && "x/x" in it.folderApps })
+    }
+
     @Test fun cannotDeleteNonEmptyPage() {
         val items = listOf(app(1, 1, 0, 0, "a/a"))
         assertEquals(2, HomeLayout.deletePage(items, 2, 1).second)
