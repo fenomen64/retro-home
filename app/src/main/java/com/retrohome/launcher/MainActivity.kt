@@ -148,11 +148,16 @@ open class MainActivity : ComponentActivity() {
     override fun onStop() {
         controller.widgets.stopListening()
         handler.removeCallbacks(restoreOrientation)
-        // Пока лаунчер скрыт, его поворот закреплён таким, каким он был на экране: при возврате
-        // система не спрашивает датчик (его старое значение и переворачивало обои)
+        handler.removeCallbacks(releasePhoneLater)
+        // Пока лаунчер скрыт, его поворот закреплён: при возврате система не спрашивает датчик
+        // (его старое значение и переворачивало обои). Закрепляем тот поворот, что будет на экране
+        // в момент возврата, а не прежний поворот лаунчера: иначе возврат поворачивает экран, и видео,
+        // уходящее в мини-окно (картинка в картинке), застревает чёрным окном во весь экран.
         if (!appMode && controller.store.data.value.settings.mode == ModeOverride.AUTO) {
-            requestedOrientation = if (lastOrientation == Configuration.ORIENTATION_LANDSCAPE)
-                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LOCKED
+            // Свайп домой сначала показывает системный экран недавних (на Retroid он всегда горизонтальный).
+            // Если лаунчер был вертикальным, на этот миг держим телефонный экран, а не консольный
+            holdPhone = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
         }
         super.onStop()
     }
@@ -187,7 +192,33 @@ open class MainActivity : ComponentActivity() {
     private lateinit var music: MusicPlayer
 
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
-    private val restoreOrientation = Runnable { applyOrientation(controller.store.data.value.settings.mode) }
+    private val restoreOrientation: Runnable = Runnable {
+        if (holdPhone && resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            // Мини-окно уже открылось: сразу назад в вертикаль, как был лаунчер (датчик система спросила бы
+            // только через ~1,5 с), а датчик включаем, когда экран повернулся
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            handler.postDelayed(releasePhoneLater, 1500)
+        } else {
+            releasePhone.run()
+        }
+    }
+    private val releasePhone: Runnable = Runnable {
+        handler.removeCallbacks(releasePhoneLater)
+        holdPhone = false
+        applyOrientation(controller.store.data.value.settings.mode)
+    }
+    private val releasePhoneLater: Runnable = Runnable { releasePhone.run() }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Повернулись в вертикаль после возврата — дальше снова по датчику
+        if (holdPhone && newConfig.orientation != Configuration.ORIENTATION_LANDSCAPE && !handler.hasCallbacks(restoreOrientation)) {
+            releasePhone.run()
+        }
+    }
+
+    /** Возврат домой в чужом горизонтальном повороте: пока датчик не включился, показывать телефонный экран. */
+    private var holdPhone by mutableStateOf(false)
 
     private fun orientationFor(mode: ModeOverride) = if (appMode) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else when (mode) {
         ModeOverride.AUTO -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
@@ -206,7 +237,7 @@ open class MainActivity : ComponentActivity() {
         // включаем, когда анимация возврата закончилась. Иначе система на миг берёт старый поворот
         // датчика и обои переворачиваются.
         handler.removeCallbacks(restoreOrientation)
-        handler.postDelayed(restoreOrientation, 700)
+        handler.postDelayed(restoreOrientation, 800)
         controller.onLauncherResumed()
         controller.onResumeUpdates()
         music.setResumed(true)
@@ -214,14 +245,11 @@ open class MainActivity : ComponentActivity() {
         if (controller.apps.refreshShape()) shapeVersion++
     }
 
-    private var lastOrientation = Configuration.ORIENTATION_PORTRAIT
-
     /** Растёт, когда меняется форма значков в системе — значки перерисовываются. */
     private var shapeVersion by mutableStateOf(0)
 
     override fun onPause() {
         controller.onLauncherPaused()
-        lastOrientation = resources.configuration.orientation
         music.setResumed(false)
         super.onPause()
     }
@@ -280,7 +308,7 @@ open class MainActivity : ComponentActivity() {
                 c.apps.iconShape = st.iconShape
                 iconLoader()
             }
-            val consoleNow = appMode || isConsoleMode(st.mode, LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            val consoleNow = appMode || (!holdPhone && isConsoleMode(st.mode, LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE))
             LaunchedEffect(st.sfxPack, st.sfxVolume) { sounds.configure(soundPackOf(st.sfxPack), st.sfxVolume) }
             LaunchedEffect(st.haptics) { haptics.level = hapticLevelOf(st.haptics) }
             LaunchedEffect(st.theme, st.accent) { Palette.apply(st.theme, st.accent) }
@@ -321,7 +349,7 @@ open class MainActivity : ComponentActivity() {
                         apps = apps,
                         controller = c,
                         homeEvents = homeEvents,
-                        landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE,
+                        landscape = !holdPhone && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE,
                         version = packageManager.getPackageInfo(packageName, 0).versionName ?: "",
                         onPickRoms = { runCatching { pickTree.launch(null) } },
                         onPickMusic = { runCatching { pickMusic.launch(arrayOf("audio/*")) } },
