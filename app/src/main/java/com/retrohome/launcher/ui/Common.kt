@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -136,6 +138,17 @@ class PadRegistry {
     fun register(h: (Pad) -> Boolean) { handlers.add(h) }
     fun unregister(h: (Pad) -> Boolean) { handlers.remove(h) }
     fun dispatch(pad: Pad): Boolean = handlers.lastOrNull()?.invoke(pad) ?: false
+
+    /**
+     * Экраны-списки (настройки и т.п.): вернуть курсор на экран, если его там нет.
+     * После касаний пальцем Android убирает курсор, и первое нажатие крестовины
+     * уводило его на главный экран под меню — стиком было уже не выбраться.
+     */
+    private val keepers = ArrayList<() -> Boolean>()
+    fun registerFocusKeeper(k: () -> Boolean) { keepers.add(k) }
+    fun unregisterFocusKeeper(k: () -> Boolean) { keepers.remove(k) }
+    /** true — курсора на экране не было, его вернули (само нажатие уже не нужно). */
+    fun restoreFocus(): Boolean = keepers.lastOrNull()?.invoke() ?: false
 }
 
 val LocalPadRegistry = staticCompositionLocalOf { PadRegistry() }
@@ -231,12 +244,16 @@ fun FocusRow(
     val shownAt = remember { uptimeMs() }
     val memory = LocalFocusMemory.current
     val navKeys = LocalNavKeys.current
+    val screenFocus = LocalScreenFocus.current
+    val req = remember { FocusRequester() }
     // Своё «был ли фокус» — не зависит от порядка, в котором Compose вызывает обработчики фокуса
     val had = remember { booleanArrayOf(false) }
     Box(
         modifier
             .then(if (id != null) Modifier.rememberFocus(id) else Modifier)
+            .focusRequester(req)
             .onFocusChanged {
+                if (it.isFocused) screenFocus?.last = req
                 val gained = it.isFocused && !had[0]
                 had[0] = it.isFocused
                 // Внутри экрана — по нажатию крестовины (строка могла только что появиться при прокрутке);
@@ -257,6 +274,8 @@ fun FocusRow(
                 if (sounds) sfx.play(com.retrohome.launcher.audio.Sfx.SELECT)
                 // Нажатие пальцем фокус не переносит — запоминаем строку сами, чтобы вернуться к ней
                 if (id != null && memory != null) memory.last = id
+                // …и для крестовины: после касаний курсор вернётся на эту строку
+                screenFocus?.last = req
                 onClick()
             }
             .padding(horizontal = 16.dp, vertical = 12.dp),
