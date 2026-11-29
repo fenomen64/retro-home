@@ -547,16 +547,18 @@ class MetaRepository(
      * Картинка из базы обложек: с сайта libretro, а если он недоступен — с GitHub
      * (там часть файлов — ссылки на другой файл, по ним идём дальше).
      */
-    private fun thumbBytes(system: GameSystem, dir: String, name: String): ByteArray? {
+    private fun thumbBytes(system: GameSystem, dir: String, name: String, bothOn404: Boolean = false): ByteArray? {
+        var missing = false
         for (fromMirror in sourceOrder()) {
             val before = errorsHere()
             var bytes = getBytes(Thumbnails.fileUrl(system, dir, name, fromMirror) ?: return null)
             if (bytes != null && fromMirror) Thumbnails.linkTarget(bytes)?.let { target ->
                 bytes = getBytes(Thumbnails.fileUrl(system, dir, target, true) ?: return null)
             }
-            if (bytes != null) { useSource(fromMirror); return bytes }
-            // Файла просто нет (404) — в другом источнике его тоже нет; пробуем другой только после сбоя сети
-            if (errorsHere() == before) return null
+            if (bytes != null) { if (!missing) useSource(fromMirror); return bytes }
+            // Файла нет (404): сайт libretro и GitHub обновляются не одновременно, поэтому
+            // для обложки пробуем и другой источник, но основным его не делаем
+            if (errorsHere() == before) { if (!bothOn404) return null; missing = true }
         }
         return null
     }
@@ -564,10 +566,17 @@ class MetaRepository(
     /** Файл обложки и официальное название из базы. */
     private fun fetchCover(g: Game, title: String?): Triple<String, String, String>? {
         val idx = index(g.system) ?: return null
-        val name = Thumbnails.match(g.fileName, idx, title)
-            ?: return null.also { DiagLog.add(tag(g) + ": обложка — нет похожего имени в списке (файл «${g.fileName}»${title?.let { t -> ", название «$t»" }.orEmpty()})") }
-        val bytes = thumbBytes(g.system, "Named_Boxarts", name)
-            ?: return null.also { DiagLog.add(tag(g) + ": обложка «$name» — картинка не загрузилась (${lastProblem.get() ?: "нет на сервере"})") }
+        val names = Thumbnails.matches(g.fileName, idx, title)
+        if (names.isEmpty()) return null.also { DiagLog.add(tag(g) + ": обложка — нет похожего имени в списке (файл «${g.fileName}»${title?.let { t -> ", название «$t»" }.orEmpty()})") }
+        var name = names.first()
+        var bytes: ByteArray? = null
+        for (n in names) {
+            name = n
+            bytes = thumbBytes(g.system, "Named_Boxarts", n, bothOn404 = true)
+            if (bytes != null) break
+            DiagLog.add(tag(g) + ": обложка «$n» — картинка не загрузилась (${lastProblem.get() ?: "нет на сервере"})")
+        }
+        if (bytes == null) return null
         // Уменьшаем до разумного размера, чтобы не занимать память
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
@@ -1119,7 +1128,7 @@ class MetaRepository(
     }
 
     companion object {
-        const val VERSION = "0.55"
+        const val VERSION = "0.56"
         /** Размер обложек Switch: пропорции коробки Switch (≈ 0.62). */
         const val SWITCH_W = 400
         const val SWITCH_H = 645

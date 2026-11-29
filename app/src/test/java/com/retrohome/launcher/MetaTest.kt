@@ -31,6 +31,19 @@ class CoverMatchTest {
         assertEquals("Shadow of the Colossus (USA)", Thumbnails.match("Shadow of the Colossus.chd", ps2))
     }
 
+    @Test fun abbreviationsMatch() {
+        val idx = Thumbnails.Index(ps2)
+        // Сокращение из первых букв: GTA = Grand Theft Auto
+        assertEquals("Grand Theft Auto - San Andreas (USA) (v1.03)", Thumbnails.match("GTA San Andreas.iso", idx))
+        assertEquals("Grand Theft Auto - San Andreas (USA) (v1.03)", Thumbnails.match("GTA San Andreas.iso", idx, "GTA: San Andreas"))
+        assertTrue(Thumbnails.match("GTA Vice City.iso", idx)!!.startsWith("Grand Theft Auto - Vice City (USA)"))
+        assertTrue(Thumbnails.match("GTA 3.iso", idx)!!.startsWith("Grand Theft Auto III"))
+        // Если лучшей картинки нет на сервере — есть запасные варианты той же игры
+        val all = Thumbnails.matches("GTA San Andreas.iso", idx)
+        assertEquals(3, all.size)
+        assertTrue(all.all { it.startsWith("Grand Theft Auto - San Andreas") })
+    }
+
     @Test fun regionFromFileWins() {
         assertEquals(
             "Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)",
