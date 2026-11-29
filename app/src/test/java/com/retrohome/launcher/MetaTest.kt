@@ -44,6 +44,23 @@ class CoverMatchTest {
         assertTrue(all.all { it.startsWith("Grand Theft Auto - San Andreas") })
     }
 
+    @Test fun romhackVersionAndPal() {
+        val gc = Thumbnails.Index(listOf(
+            "Legend of Zelda, The - Ocarina of Time _ Master Quest (Europe) (En,Fr,De)",
+            "Legend of Zelda, The - Ocarina of Time _ Master Quest (USA)",
+            "Legend of Zelda, The - The Wind Waker (USA)",
+        ))
+        // Номер версии перевода в конце названия не мешает, PAL = Европа
+        assertEquals(
+            "Legend of Zelda, The - Ocarina of Time _ Master Quest (Europe) (En,Fr,De)",
+            Thumbnails.match("Legend of Zelda - Ocarina of Time (N64) (PAL) (RUS)-(ZELDA64RUS) 2.32.iso", gc),
+        )
+        assertEquals("Pokemon Odyssey", com.retrohome.launcher.data.TitleParser.full("Pokemon Odyssey v4.1.1 (bag expansion).zip").title)
+        assertEquals("Pokemon Odyssey", com.retrohome.launcher.data.TitleParser.full("Pokemon Odyssey 4.1.1.gba").title)
+        // Номер части не трогаем
+        assertEquals("Kingdom Hearts HD 2.5 ReMIX", com.retrohome.launcher.data.TitleParser.full("Kingdom Hearts HD 2.5 ReMIX.iso").title)
+    }
+
     @Test fun regionFromFileWins() {
         assertEquals(
             "Shadow of the Colossus (Europe, Australia) (En,Fr,De,Es,It)",

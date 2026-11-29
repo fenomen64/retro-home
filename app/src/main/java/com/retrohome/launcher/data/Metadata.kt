@@ -68,7 +68,8 @@ const val TEXT_VERSION = 5
  */
 // 6: один раз заново ищем то, что раньше не нашлось (могло не найтись из-за сбоев сети в старых версиях)
 // 7: обложки — сокращения вроде GTA и второй источник картинок; ненайденные обложки ищутся заново
-const val META_VERSION = 7
+// 8: номер версии перевода в конце названия («… - 2.32») и сокращения в названиях статей («SC» = Second Chapter)
+const val META_VERSION = 8
 
 /** Источники описаний — по ним показывается подпись под текстом. */
 object DescSource {
@@ -456,9 +457,27 @@ object Wiki {
     fun rankTitles(results: List<String>, gameTitle: String): List<String> = rankHits(results.map { Hit(it) }, gameTitle)
 
     /** Насколько название похоже на искомое: 0 — то же, 1 — начало совпадает, 2 — содержит; null — непохоже. */
-    fun similarity(candidate: String, gameTitle: String): Int? {
+    /**
+     * Сокращение в названии статьи раскрывается словами из названия игры:
+     * «Trails in the Sky SC» для «Trails in the Sky - Second Chapter». Только заглавные буквы, 2–5 штук.
+     */
+    fun expandAcronyms(candidate: String, gameTitle: String): String {
+        val words = Thumbnails.words(gameTitle)
+        return Regex("""\b\p{Lu}{2,5}\b""").replace(candidate) { m ->
+            val a = m.value.lowercase()
+            if (a in words || a.all { it in "ivxl" }) return@replace m.value  // римские цифры — номер части
+            for (i in 0..words.size - a.length) {
+                val part = words.subList(i, i + a.length)
+                if (part.all { it.length > 1 } && a.indices.all { k -> part[k][0] == a[k] }) return@replace part.joinToString(" ")
+            }
+            m.value
+        }
+    }
+
+    fun similarity(candidate0: String, gameTitle: String): Int? {
         val key = Thumbnails.norm(gameTitle)
         if (key.isEmpty()) return null
+        val candidate = expandAcronyms(candidate0, gameTitle)
         val n = Thumbnails.norm(candidate.replace(Regex("""\s*\([^)]*\)"""), ""))
         if (n.isEmpty()) return null
         // Название из одного слова («The Captain», «Tetris») слишком общее: статья с более
