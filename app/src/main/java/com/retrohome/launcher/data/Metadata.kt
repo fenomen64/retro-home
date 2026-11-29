@@ -67,7 +67,8 @@ const val TEXT_VERSION = 5
  * 5 — проверка консоли и отсев статей о персонажах: ненайденное ищется заново.
  */
 // 6: один раз заново ищем то, что раньше не нашлось (могло не найтись из-за сбоев сети в старых версиях)
-const val META_VERSION = 6
+// 7: обложки — сокращения вроде GTA и второй источник картинок; ненайденные обложки ищутся заново
+const val META_VERSION = 7
 
 /** Источники описаний — по ним показывается подпись под текстом. */
 object DescSource {
@@ -233,36 +234,56 @@ object Thumbnails {
      * 3) похожее название по словам — номер части из нашего названия обязан совпасть.
      * Среди подходящих выбирается регион из имени файла, иначе USA, и без пометок «Demo/Beta».
      */
-    fun match(fileName: String, index: Index, titleOverride: String? = null): String? {
+    fun match(fileName: String, index: Index, titleOverride: String? = null): String? =
+        matches(fileName, index, titleOverride).firstOrNull()
+
+    /**
+     * Сокращение из первых букв слов: «gta» = grand theft auto. Возвращает, сколько слов
+     * подряд оно заменяет (0 — не сокращение для этого названия).
+     */
+    private fun acronymSpan(token: String, theirs: List<String>): Int {
+        if (token.length !in 2..5 || !token.all { it.isLetter() }) return 0
+        for (i in 0..theirs.size - token.length) {
+            if (token.indices.all { k -> theirs[i + k].firstOrNull() == token[k] && theirs[i + k].length > 1 }) return token.length
+        }
+        return 0
+    }
+
+    /** Все подходящие обложки, лучшая первой (если лучшей нет на сервере — берём следующую). */
+    fun matches(fileName: String, index: Index, titleOverride: String? = null, limit: Int = 3): List<String> {
         val ext = GameFiles.extension(fileName)
         val base = if (ext.isNotEmpty()) fileName.dropLast(ext.length + 1) else fileName
-        if (titleOverride == null) {
-            val wanted = sanitize(base)
-            index.names.firstOrNull { it == wanted }?.let { return it }
-        }
+        val exact = if (titleOverride == null) sanitize(base).let { w -> index.names.firstOrNull { it == w } } else null
         val parsed = TitleParser.full(fileName)
         val title = titleOverride ?: parsed.title
         val ourTags = TitleParser.regionTokens(parsed.tags)
         val key = norm(title)
-        if (key.isEmpty()) return null
+        if (key.isEmpty()) return listOfNotNull(exact)
         var candidates = index.byNorm[key].orEmpty()
         if (candidates.isEmpty()) {
             val ours = tokens(title)
-            if (ours.isEmpty()) return null
+            if (ours.isEmpty()) return listOfNotNull(exact)
             val ourNums = numbers(ours)
             var best = 0.0
             val scored = ArrayList<Pair<String, Double>>()
             for ((name, theirs) in index.tokenized) {
                 if (theirs.isEmpty() || !theirs.containsAll(ourNums)) continue
-                val common = ours.count { it in theirs }
+                var common = 0
+                var theirSize = theirs.size
+                val theirList = theirs.toList()
+                for (w in ours) {
+                    if (w in theirs) { common++; continue }
+                    // «GTA San Andreas» ~ «Grand Theft Auto - San Andreas»: сокращение считается за одно слово
+                    val span = acronymSpan(w, theirList)
+                    if (span > 0) { common++; theirSize -= span - 1 }
+                }
                 if (common == 0) continue
-                val dice = 2.0 * common / (ours.size + theirs.size)
+                val dice = 2.0 * common / (ours.size + theirSize)
                 if (dice >= 0.75) { scored += name to dice; if (dice > best) best = dice }
             }
             candidates = scored.filter { it.second >= best - 0.001 }.map { it.first }
         }
-        if (candidates.isEmpty()) return null
-        return candidates.minByOrNull { name ->
+        val ranked = candidates.sortedBy { name ->
             val theirTags = TitleParser.regionTokens(TitleParser.full("$name.x").tags) +
                 TitleParser.full("$name.x").tags.map { it.lowercase() }
             var score = 0
@@ -275,6 +296,7 @@ object Thumbnails {
             score += theirTags.size
             score
         }
+        return (listOfNotNull(exact) + ranked).distinct().take(limit)
     }
 
     /**
