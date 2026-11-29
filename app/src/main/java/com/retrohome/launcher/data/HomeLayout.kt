@@ -267,6 +267,18 @@ object HomeLayout {
             }
         }
 
+    /**
+     * Убрать «невидимые» значки: приложения, которых нет в списке установленных и которых
+     * система уже не знает ([gone] — удалены, отключены или у пакета сменилась главная activity).
+     * Такие значки не рисуются, но занимали клетку: новые приложения перескакивали её,
+     * а перетаскивание на неё создавало папку. Временно недоступные (на карте памяти) не трогаем.
+     */
+    fun dropGhosts(items: List<HomeItem>, installed: Set<String>, gone: (String) -> Boolean): Pair<List<HomeItem>, Set<String>> {
+        val stale = keysOnHome(items).filter { it !in installed && gone(it) }.toSet()
+        if (stale.isEmpty()) return items to stale
+        return pruneMissing(items, keysOnHome(items) - stale) to stale
+    }
+
     /** Удалить пустую страницу и сдвинуть следующие. */
     fun deletePage(items: List<HomeItem>, pageCount: Int, page: Int): Pair<List<HomeItem>, Int> {
         if (pageCount <= 1 || items.any { it.page == page }) return items to pageCount

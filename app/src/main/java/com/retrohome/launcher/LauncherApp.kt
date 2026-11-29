@@ -150,7 +150,16 @@ class LauncherController(
                 if (list.isEmpty()) return@collect
                 val keys = list.map { it.key }
                 val dock = if (store.data.value.homeSeeded) emptyList() else apps.defaultDockKeys()
-                store.update { d -> HomeLayout.syncApps(d, keys, dock) }
+                val installed = keys.toSet()
+                // Значки приложений, которых уже нет, занимали клетки невидимками — убираем
+                val gone = HomeLayout.keysOnHome(store.data.value.home)
+                    .filter { it !in installed && activityGone(it) }.toSet()
+                store.update { d ->
+                    val (home, stale) = HomeLayout.dropGhosts(d.home, installed) { it in gone }
+                    val cleaned = if (stale.isEmpty()) d
+                    else d.copy(home = home, favorites = d.favorites - stale, knownApps = d.knownApps - stale)
+                    HomeLayout.syncApps(cleaned, keys, dock)
+                }
             }
         }
         // Значки удалённых приложений убираем со стола
@@ -173,6 +182,24 @@ class LauncherController(
 
 
     private val data: LauncherData get() = store.data.value
+
+    /**
+     * Нет ли больше такой activity в системе: пакет удалён, отключён или у него сменилась
+     * главная activity после обновления. Временно недоступный пакет (карта памяти) система
+     * по-прежнему знает — его значок не трогаем.
+     */
+    private fun activityGone(key: String): Boolean {
+        if (isGameKey(key)) return false
+        val c = com.retrohome.launcher.data.keyToComponent(key) ?: return false
+        return try {
+            context.packageManager.getActivityInfo(c, 0)
+            false
+        } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     // --- Запуск ---
     private fun recordRecent(key: String) = store.update { d ->

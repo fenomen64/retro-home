@@ -144,6 +144,8 @@ object TitleParser {
     private val versionRe = Regex("""(?i)\bv\d+(?:\.\d+)*[a-z]?\b""")
     private val revRe = Regex("""(?i)\brev\s*[\w.]+\b""")
     private val hexIdRe = Regex("""\b[0-9A-Fa-f]{16}\b""")
+    /** Номер версии перевода или хака в конце: «Ocarina of Time - 2.32», «Odyssey 4.1.1». */
+    private val trailingVersionRe = Regex("""(?:\s+-\s*\d+(?:\.\d+)+|\s+\d+\.\d+\.\d+)[a-z]?$""", RegexOption.IGNORE_CASE)
     private val noiseWords = setOf("rus", "russian", "eng", "undub", "fixed", "translated", "hack", "unl", "repack")
     private val rusWords = setOf("rus", "russian")
 
@@ -206,6 +208,7 @@ object TitleParser {
         if (words.any { it.lowercase().trim('-', '.') in rusWords }) tags += "RUS"
         t = words.filter { it.lowercase().trim('-', '.', ',') !in noiseWords }.joinToString(" ")
         t = t.trim(' ', '-', '_', '.', ',', ':').replace(Regex("""\s+"""), " ").replace(Regex("""\s+-\s*$"""), "")
+        t = t.replace(trailingVersionRe, "").trim(' ', '-', '_', '.', ',', ':')
 
         // «Legend of Zelda, The» -> «The Legend of Zelda»
         Regex("""^(.*?), (The|A|An)(\s-\s.*|:.*)?$""").find(t)?.let { m ->
@@ -238,7 +241,9 @@ object TitleParser {
     /** Регионы из меток для подбора обложки: «U» -> usa, «USA, Europe» -> usa, europe. */
     fun regionTokens(tags: List<String>): Set<String> = tags.flatMap { tag ->
         val l = tag.lowercase().trim()
-        (regionCodes[l]?.lowercase() ?: l).split(',').map { it.trim() }
+        // PAL — европейский диск, NTSC-U — американский, NTSC-J — японский
+        val named = when (l) { "pal" -> "europe"; "ntsc-u", "ntsc" -> "usa"; "ntsc-j" -> "japan"; else -> null }
+        (named ?: regionCodes[l]?.lowercase() ?: l).split(',').map { it.trim() }
     }.toSet()
 }
 
