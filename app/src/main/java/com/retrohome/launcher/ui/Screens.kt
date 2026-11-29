@@ -37,6 +37,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,6 +109,24 @@ fun ScreenFrame(title: String, onBack: () -> Unit, content: @Composable () -> Un
             androidx.compose.runtime.withFrameNanos { }
             if (!inside) runCatching { group.requestFocus() }
         }
+        // Пальцем потрогали экран — Android убирает курсор. Первое нажатие крестовины/стика
+        // возвращает его на последнюю строку (или на первую), а не на главный экран под меню
+        val screenFocus = remember { ScreenFocus() }
+        val pads = LocalPadRegistry.current
+        val keeper: () -> Boolean = remember {
+            {
+                if (inside) false
+                else {
+                    screenFocus.last?.let { r -> runCatching { r.requestFocus() } }
+                    if (!inside) runCatching { group.requestFocus() }
+                    inside
+                }
+            }
+        }
+        DisposableEffect(pads, keeper) {
+            pads.registerFocusKeeper(keeper)
+            onDispose { pads.unregisterFocusKeeper(keeper) }
+        }
         Box(
             Modifier
                 .weight(1f)
@@ -123,7 +142,7 @@ fun ScreenFrame(title: String, onBack: () -> Unit, content: @Composable () -> Un
                 .focusProperties { onExit = { cancelFocusChange() } }
                 .focusGroup()
         ) {
-            CompositionLocalProvider(LocalNavKeys provides navKeys) { content() }
+            CompositionLocalProvider(LocalNavKeys provides navKeys, LocalScreenFocus provides screenFocus) { content() }
         }
     }
 }

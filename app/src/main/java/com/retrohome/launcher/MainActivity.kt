@@ -449,7 +449,12 @@ open class MainActivity : ComponentActivity() {
             return true
         }
 
-        // 2) Остальные экраны (настройки, поиск, список) — обычная навигация фокусом
+        // 2) Остальные экраны (настройки, поиск, список) — обычная навигация фокусом.
+        // Курсор пропал после касаний пальцем — сначала вернуть его на экран
+        if (event.action == KeyEvent.ACTION_DOWN && pad in FOCUS_KEYS && pads.restoreFocus()) {
+            consumedKeys.add(event.keyCode)
+            return true
+        }
         return when (pad) {
             Pad.CONFIRM -> {
                 val native = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
@@ -467,3 +472,6 @@ open class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/** Кнопки, которыми ходят по экранам-спискам: ими же возвращается пропавший курсор. */
+private val FOCUS_KEYS = setOf(Pad.UP, Pad.DOWN, Pad.LEFT, Pad.RIGHT, Pad.CONFIRM)
