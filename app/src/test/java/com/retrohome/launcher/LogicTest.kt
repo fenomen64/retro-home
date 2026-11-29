@@ -586,6 +586,10 @@ class TitleMatchTest {
         assertNotNull(W.similarity("The Legend of Heroes III: Song of the Ocean", "Legend of Heroes - Song of the Ocean"))
         assertNotNull(W.similarity("The Legend of Heroes: A Tear of Vermillion", "Legend of Heroes - Tears of Vermillion"))
         assertNotNull(W.similarity("Skies of Arcadia", "Skies of Arcadia Legends"))
+        // Сокращение в названии статьи: SC = Second Chapter
+        assertEquals(0, W.similarity("The Legend of Heroes: Trails in the Sky SC", "Legend of Heroes - Trails in the Sky - Second Chapter"))
+        assertNull(W.similarity("The Legend of Heroes: Trails in the Sky SC", "Legend of Heroes - Trails in the Sky - Third Chapter"))
+        assertEquals("Final Fantasy II", W.expandAcronyms("Final Fantasy II", "Final Fantasy - Intro Island"))
         assertNotNull(W.similarity("Pokémon Brilliant Diamond and Shining Pearl", "Pokémon Brilliant Diamond"))
     }
 
