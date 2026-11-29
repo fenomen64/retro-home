@@ -70,3 +70,10 @@ val LocalNavKeys = staticCompositionLocalOf<NavKeys?> { null }
 
 /** Время для «тихого» первого фокуса: курсор, поставленный при открытии экрана, не звучит. */
 internal fun uptimeMs() = SystemClock.uptimeMillis()
+
+/** Последняя строка экрана, на которой был курсор или которую нажали пальцем. */
+class ScreenFocus {
+    var last: FocusRequester? = null
+}
+
+val LocalScreenFocus = staticCompositionLocalOf<ScreenFocus?> { null }
