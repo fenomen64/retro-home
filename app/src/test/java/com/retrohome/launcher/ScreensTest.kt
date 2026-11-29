@@ -1519,6 +1519,61 @@ class NavigationUiTest {
         compose.onNodeWithTag("under").assertIsNotFocused()
     }
 
+    /**
+     * Потрогали настройки пальцем — Android убрал курсор. Первое нажатие крестовины должно вернуть
+     * его на экран (на нажатую строку), а не увести на главный экран под настройками.
+     */
+    @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
+    @Test
+    @Config(qualifiers = "w768dp-h432dp-land-xhdpi")
+    fun dpadReturnsCursorAfterTouch() {
+        val nav = com.retrohome.launcher.ui.SettingsNav()
+        nav.section = "GAMES"
+        var view: android.view.View? = null
+        show(sounds = true) {
+            view = androidx.compose.ui.platform.LocalView.current
+            val im = androidx.compose.ui.platform.LocalInputModeManager.current
+            androidx.compose.runtime.LaunchedEffect(Unit) { im.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
+                androidx.compose.foundation.layout.Box(
+                    Modifier.align(androidx.compose.ui.Alignment.BottomCenter).testTag("under").focusable()
+                ) { androidx.compose.material3.Text("под низом") }
+                androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
+                    SettingsScreen(Settings(), "0.1", focusFirst = true, onBack = {}, a = noop, nav = nav)
+                }
+            }
+        }
+        // Режим касаний Android меняет так же, как настоящий ViewRootImpl: через ViewTreeObserver
+        fun touchMode(on: Boolean) {
+            compose.runOnUiThread {
+                val m = android.view.ViewTreeObserver::class.java.getDeclaredMethod("dispatchOnTouchModeChanged", Boolean::class.javaPrimitiveType)
+                m.isAccessible = true
+                m.invoke(view!!.viewTreeObserver, on)
+            }
+            compose.waitForIdle()
+        }
+        compose.waitForIdle()
+        assertTrue("курсор на экране", runCatching { focusedText() }.isSuccess)
+        // Палец: курсор пропадает, нажимаем «Эмуляторы»
+        touchMode(true)
+        compose.onNodeWithText(RU.emulators).performClick()
+        compose.waitForIdle()
+        // Снова крестовина: Android выходит из режима касаний, первое нажатие возвращает курсор
+        touchMode(false)
+        var restored = false
+        compose.runOnUiThread { restored = pads.restoreFocus() }
+        compose.waitForIdle()
+        assertTrue("курсор возвращён", restored)
+        compose.onNodeWithText(RU.emulators).assertIsFocused()
+        compose.onNodeWithTag("under").assertIsNotFocused()
+        // Дальше крестовина ходит по настройкам, а лишних «возвратов» нет
+        compose.runOnUiThread { assertTrue(!pads.restoreFocus()) }
+        compose.onRoot().performKeyInput { pressKey(Key.DirectionDown) }
+        compose.waitForIdle()
+        compose.onNodeWithTag("under").assertIsNotFocused()
+        assertNotEquals(RU.emulators, focusedText().substringBefore(" | "))
+    }
+
     private fun focusedText(): String {
         val node = compose.onNode(androidx.compose.ui.test.isFocused()).fetchSemanticsNode()
         val texts = mutableListOf<String>()
