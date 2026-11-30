@@ -69,7 +69,8 @@ const val TEXT_VERSION = 5
 // 6: один раз заново ищем то, что раньше не нашлось (могло не найтись из-за сбоев сети в старых версиях)
 // 7: обложки — сокращения вроде GTA и второй источник картинок; ненайденные обложки ищутся заново
 // 8: номер версии перевода в конце названия («… - 2.32») и сокращения в названиях статей («SC» = Second Chapter)
-const val META_VERSION = 8
+// 9: игра другой консоли по метке в имени файла («Zelda (N64)» в папке GC); ненайденные обложки ищутся заново
+const val META_VERSION = 9
 
 /** Источники описаний — по ним показывается подпись под текстом. */
 object DescSource {
@@ -248,6 +249,34 @@ object Thumbnails {
             if (token.indices.all { k -> theirs[i + k].firstOrNull() == token[k] && theirs[i + k].length > 1 }) return token.length
         }
         return 0
+    }
+
+    private val systemTags = mapOf(
+        "nes" to GameSystem.NES, "famicom" to GameSystem.NES, "snes" to GameSystem.SNES, "sfc" to GameSystem.SNES,
+        "n64" to GameSystem.N64, "gc" to GameSystem.GC, "ngc" to GameSystem.GC, "gamecube" to GameSystem.GC,
+        "wii" to GameSystem.WII, "gb" to GameSystem.GB, "gbc" to GameSystem.GBC, "gba" to GameSystem.GBA,
+        "nds" to GameSystem.NDS, "3ds" to GameSystem.N3DS, "ps1" to GameSystem.PS1, "psx" to GameSystem.PS1,
+        "ps2" to GameSystem.PS2, "ps3" to GameSystem.PS3, "psp" to GameSystem.PSP, "genesis" to GameSystem.MD,
+        "megadrive" to GameSystem.MD, "sms" to GameSystem.SMS, "saturn" to GameSystem.SATURN, "dreamcast" to GameSystem.DC,
+    )
+
+    /** Метка другой консоли в имени файла: «Zelda (N64).iso» в папке GameCube — игра N64 (порт или перевод). */
+    fun otherSystem(fileName: String, current: GameSystem): GameSystem? =
+        TitleParser.full(fileName).tags.firstNotNullOfOrNull { systemTags[it.lowercase().trim()] }
+            ?.takeIf { it != current && dirs.containsKey(it) }
+
+    /**
+     * Коробки портов: игра другой консоли, у которой была своя коробка на этой.
+     * Ключ — консоль и название без артиклей (как в [norm]). Сейчас одна: Ocarina of Time для GameCube (Япония).
+     */
+    private val ports = mapOf(
+        (GameSystem.GC to "legendofzeldaocarinaoftime") to "Zelda no Densetsu - Toki no Ocarina GC (Japan)",
+    )
+
+    /** Обложка порта в списке этой консоли для игры с меткой другой консоли («Zelda - Ocarina of Time (N64)» в папке GC). */
+    fun portCover(fileName: String, current: GameSystem, titleOverride: String? = null): String? {
+        if (otherSystem(fileName, current) == null) return null
+        return ports[current to norm(titleOverride ?: TitleParser.full(fileName).title)]
     }
 
     /** Все подходящие обложки, лучшая первой (если лучшей нет на сервере — берём следующую). */
