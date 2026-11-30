@@ -57,6 +57,17 @@ class CoverMatchTest {
         )
         assertEquals("Pokemon Odyssey", com.retrohome.launcher.data.TitleParser.full("Pokemon Odyssey v4.1.1 (bag expansion).zip").title)
         assertEquals("Pokemon Odyssey", com.retrohome.launcher.data.TitleParser.full("Pokemon Odyssey 4.1.1.gba").title)
+        // Метка (N64) в папке GC — обложку ищем в списке N64: там обычная Ocarina of Time
+        val file = "Legend of Zelda - Ocarina of Time (N64) (PAL) (RUS)-(ZELDA64RUS) 2.32.iso"
+        assertEquals(GameSystem.N64, Thumbnails.otherSystem(file, GameSystem.GC))
+        assertNull(Thumbnails.otherSystem("Zelda (N64).z64", GameSystem.N64))
+        assertNull(Thumbnails.otherSystem("Skies of Arcadia Legends (Europe).iso", GameSystem.GC))
+        val n64 = Thumbnails.Index(listOf(
+            "Legend of Zelda, The - Ocarina of Time (Europe) (En,Fr,De)",
+            "Legend of Zelda, The - Ocarina of Time (USA)",
+            "Legend of Zelda, The - Ocarina of Time - Master Quest (USA) (GameCube)",
+        ))
+        assertEquals("Legend of Zelda, The - Ocarina of Time (Europe) (En,Fr,De)", Thumbnails.match(file, n64))
         // Номер части не трогаем
         assertEquals("Kingdom Hearts HD 2.5 ReMIX", com.retrohome.launcher.data.TitleParser.full("Kingdom Hearts HD 2.5 ReMIX.iso").title)
     }

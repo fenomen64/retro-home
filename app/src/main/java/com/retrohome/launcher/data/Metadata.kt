@@ -250,6 +250,20 @@ object Thumbnails {
         return 0
     }
 
+    private val systemTags = mapOf(
+        "nes" to GameSystem.NES, "famicom" to GameSystem.NES, "snes" to GameSystem.SNES, "sfc" to GameSystem.SNES,
+        "n64" to GameSystem.N64, "gc" to GameSystem.GC, "ngc" to GameSystem.GC, "gamecube" to GameSystem.GC,
+        "wii" to GameSystem.WII, "gb" to GameSystem.GB, "gbc" to GameSystem.GBC, "gba" to GameSystem.GBA,
+        "nds" to GameSystem.NDS, "3ds" to GameSystem.N3DS, "ps1" to GameSystem.PS1, "psx" to GameSystem.PS1,
+        "ps2" to GameSystem.PS2, "ps3" to GameSystem.PS3, "psp" to GameSystem.PSP, "genesis" to GameSystem.MD,
+        "megadrive" to GameSystem.MD, "sms" to GameSystem.SMS, "saturn" to GameSystem.SATURN, "dreamcast" to GameSystem.DC,
+    )
+
+    /** Метка другой консоли в имени файла: «Zelda (N64).iso» в папке GameCube — игра N64 (порт или перевод). */
+    fun otherSystem(fileName: String, current: GameSystem): GameSystem? =
+        TitleParser.full(fileName).tags.firstNotNullOfOrNull { systemTags[it.lowercase().trim()] }
+            ?.takeIf { it != current && dirs.containsKey(it) }
+
     /** Все подходящие обложки, лучшая первой (если лучшей нет на сервере — берём следующую). */
     fun matches(fileName: String, index: Index, titleOverride: String? = null, limit: Int = 3): List<String> {
         val ext = GameFiles.extension(fileName)

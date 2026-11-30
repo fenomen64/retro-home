@@ -565,16 +565,24 @@ class MetaRepository(
 
     /** Файл обложки и официальное название из базы. */
     private fun fetchCover(g: Game, title: String?): Triple<String, String, String>? {
-        val idx = index(g.system) ?: return null
-        val names = Thumbnails.matches(g.fileName, idx, title)
-        if (names.isEmpty()) return null.also { DiagLog.add(tag(g) + ": обложка — нет похожего имени в списке (файл «${g.fileName}»${title?.let { t -> ", название «$t»" }.orEmpty()})") }
-        var name = names.first()
+        // Игра другой консоли в чужой папке («Zelda (N64)» в папке GC) — сначала ищем в списке той консоли
+        val systems = listOfNotNull(Thumbnails.otherSystem(g.fileName, g.system), g.system)
+        var name = ""
         var bytes: ByteArray? = null
-        for (n in names) {
-            name = n
-            bytes = thumbBytes(g.system, "Named_Boxarts", n, bothOn404 = true)
+        for (sys in systems) {
+            val idx = index(sys) ?: continue
+            val names = Thumbnails.matches(g.fileName, idx, title)
+            if (names.isEmpty()) {
+                DiagLog.add(tag(g) + ": обложка — нет похожего имени в списке ${sys.short} (файл «${g.fileName}»${title?.let { t -> ", название «$t»" }.orEmpty()})")
+                continue
+            }
+            for (n in names) {
+                name = n
+                bytes = thumbBytes(sys, "Named_Boxarts", n, bothOn404 = true)
+                if (bytes != null) break
+                DiagLog.add(tag(g) + ": обложка «$n» — картинка не загрузилась (${lastProblem.get() ?: "нет на сервере"})")
+            }
             if (bytes != null) break
-            DiagLog.add(tag(g) + ": обложка «$n» — картинка не загрузилась (${lastProblem.get() ?: "нет на сервере"})")
         }
         if (bytes == null) return null
         // Уменьшаем до разумного размера, чтобы не занимать память
