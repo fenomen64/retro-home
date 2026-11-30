@@ -134,6 +134,7 @@ class MetaRepository(
         if (waiting(m, retryMissing)) return false
         if (!m.descTried || !m.factsTried || !m.platformChecked || m.textVer < 3) return true
         if (m.textVer < TEXT_VERSION && mismatched(g, m, title)) return true
+        if (m.cover == null && !m.wikiCoverTried && (m.wikiEn ?: m.wikiRu) != null) return true
         return (m.descEn == null && m.descRu == null) && (retryMissing || m.ver < META_VERSION)
     }
 
@@ -356,6 +357,19 @@ class MetaRepository(
                 publishers = f?.second?.publishers ?: m.publishers,
                 factsTried = old.factsTried && !force || !error,
             )
+        }
+        // В базе libretro обложки нет (у PS Vita там почти пусто) — берём картинку из карточки игры в статье
+        if (m.cover == null && (force || !m.wikiCoverTried) && (m.wikiEn ?: m.wikiRu) != null) {
+            val before = errorsHere()
+            val cover = runCatching { fetchWikiCover(g, m) }.onFailure { DiagLog.error(tag(g) + ": обложка из Википедии", it) }.getOrNull()
+            val error = cover == null && errorsHere() > before
+            failed = failed || error
+            DiagLog.add(tag(g) + ": обложка из Википедии " + when {
+                cover != null -> "✓"
+                error -> "— сбой сети (${lastProblem.get() ?: "?"})"
+                else -> "— в статье нет картинки"
+            })
+            m = m.copy(cover = cover ?: m.cover, wikiCoverTried = !error)
         }
         if (trace.isNotEmpty()) m = m.copy(lookupLog = trace.toList())
         if (!failed) m = m.copy(textVer = TEXT_VERSION)
@@ -953,6 +967,20 @@ class MetaRepository(
         return out
     }
 
+    /** Обложка из карточки игры в статье Википедии (сначала английской). */
+    private fun fetchWikiCover(g: Game, m: GameMeta): String? {
+        for ((lang, title) in listOfNotNull(m.wikiEn?.let { "en" to it }, m.wikiRu?.let { "ru" to it })) {
+            val file = get(Wiki.leadWikitextUrl(lang, title))?.let(Wiki::parseInfoboxImage) ?: continue
+            val url = get(Wiki.imageInfoUrl(lang, file))?.let(Wiki::parseImageUrl) ?: continue
+            val bytes = getBytes(url) ?: continue
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+            val out = saveCover(g, bmp)
+            bmp.recycle()
+            return out
+        }
+        return null
+    }
+
     /** Статьи одним запросом (с переходом по перенаправлениям). */
     private fun pages(lang: String, titles: List<String>, linkTo: String? = null): Map<String, Wiki.Page> =
         if (titles.isEmpty()) emptyMap()
@@ -1148,7 +1176,7 @@ class MetaRepository(
     }
 
     companion object {
-        const val VERSION = "0.58"
+        const val VERSION = "0.59"
         /** Размер обложек Switch: пропорции коробки Switch (≈ 0.62). */
         const val SWITCH_W = 400
         const val SWITCH_H = 645

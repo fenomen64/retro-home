@@ -50,6 +50,8 @@ data class GameMeta(
     val lookupLog: List<String> = emptyList(),
     /** Версия проверки найденного описания: при её росте описания перепроверяются один раз. */
     val textVer: Int = 0,
+    /** Обложку искали в статье Википедии (когда в базе libretro её нет, например у PS Vita). */
+    val wikiCoverTried: Boolean = false,
 )
 
 /**
@@ -70,7 +72,8 @@ const val TEXT_VERSION = 5
 // 7: обложки — сокращения вроде GTA и второй источник картинок; ненайденные обложки ищутся заново
 // 8: номер версии перевода в конце названия («… - 2.32») и сокращения в названиях статей («SC» = Second Chapter)
 // 9: игра другой консоли по метке в имени файла («Zelda (N64)» в папке GC); ненайденные обложки ищутся заново
-const val META_VERSION = 9
+// 10: обложки PS Vita из Википедии, если в libretro нет; ненайденные обложки ищутся заново
+const val META_VERSION = 10
 
 /** Источники описаний — по ним показывается подпись под текстом. */
 object DescSource {
@@ -435,6 +438,36 @@ object Wiki {
             pages[t]?.let { r to it }
         }.toMap()
     }.getOrDefault(emptyMap())
+
+    /** Начало статьи в вики-разметке — там карточка игры с обложкой. */
+    fun leadWikitextUrl(lang: String, title: String) =
+        "https://$lang.wikipedia.org/w/api.php?action=parse&prop=wikitext&section=0&redirects=1&format=json&formatversion=2&page=${enc(title)}"
+
+    fun imageInfoUrl(lang: String, file: String, width: Int = 500) =
+        "https://$lang.wikipedia.org/w/api.php?action=query&prop=imageinfo&iiprop=url&iiurlwidth=$width&format=json&formatversion=2&titles=${enc("File:$file")}"
+
+    private val infoboxImage = Regex("""(?m)^\s*\|\s*(?:image|cover|изображение|обложка)\s*=\s*(.+)$""")
+    private val imageExt = Regex("""(?i)\.(png|jpe?g|gif|webp|svg)$""")
+
+    /** Имя файла обложки из карточки игры (| image = …). Обычные pageimages не годятся: они не отдают несвободные картинки. */
+    fun parseInfoboxImage(body: String): String? = runCatching {
+        val text = json.parseToJsonElement(body).jsonObject["parse"]!!.jsonObject["wikitext"]!!.jsonPrimitive.content
+            .replace(Regex("(?s)<!--.*?-->"), "")
+        infoboxImage.findAll(text).firstNotNullOfOrNull { m ->
+            m.groupValues[1].trim()
+                .removePrefix("[[").substringBefore("|").substringBefore("]]")
+                .replace(Regex("""(?i)^(file|image|файл|изображение)\s*:"""), "")
+                .replace('_', ' ').trim()
+                .takeIf { imageExt.containsMatchIn(it) && !it.contains("{{") }
+        }
+    }.getOrNull()
+
+    /** Ссылка на уменьшенную копию картинки. */
+    fun parseImageUrl(body: String): String? = runCatching {
+        val page = json.parseToJsonElement(body).jsonObject["query"]!!.jsonObject["pages"]!!.jsonArray.first().jsonObject
+        val info = page["imageinfo"]!!.jsonArray.first().jsonObject
+        (info["thumburl"] ?: info["url"])!!.jsonPrimitive.content
+    }.getOrNull()
 
     fun parseSummary(body: String): Summary? = runCatching {
         val o: JsonObject = json.parseToJsonElement(body).jsonObject
