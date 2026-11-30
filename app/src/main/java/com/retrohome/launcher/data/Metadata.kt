@@ -264,6 +264,20 @@ object Thumbnails {
         TitleParser.full(fileName).tags.firstNotNullOfOrNull { systemTags[it.lowercase().trim()] }
             ?.takeIf { it != current && dirs.containsKey(it) }
 
+    /**
+     * Коробки портов: игра другой консоли, у которой была своя коробка на этой.
+     * Ключ — консоль и название без артиклей (как в [norm]). Сейчас одна: Ocarina of Time для GameCube (Япония).
+     */
+    private val ports = mapOf(
+        (GameSystem.GC to "legendofzeldaocarinaoftime") to "Zelda no Densetsu - Toki no Ocarina GC (Japan)",
+    )
+
+    /** Обложка порта в списке этой консоли для игры с меткой другой консоли («Zelda - Ocarina of Time (N64)» в папке GC). */
+    fun portCover(fileName: String, current: GameSystem, titleOverride: String? = null): String? {
+        if (otherSystem(fileName, current) == null) return null
+        return ports[current to norm(titleOverride ?: TitleParser.full(fileName).title)]
+    }
+
     /** Все подходящие обложки, лучшая первой (если лучшей нет на сервере — берём следующую). */
     fun matches(fileName: String, index: Index, titleOverride: String? = null, limit: Int = 3): List<String> {
         val ext = GameFiles.extension(fileName)
