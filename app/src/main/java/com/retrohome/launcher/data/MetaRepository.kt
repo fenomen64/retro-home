@@ -1148,7 +1148,7 @@ class MetaRepository(
     }
 
     companion object {
-        const val VERSION = "0.57"
+        const val VERSION = "0.58"
         /** Размер обложек Switch: пропорции коробки Switch (≈ 0.62). */
         const val SWITCH_W = 400
         const val SWITCH_H = 645
