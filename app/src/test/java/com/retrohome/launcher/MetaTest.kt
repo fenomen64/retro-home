@@ -68,6 +68,9 @@ class CoverMatchTest {
             "Legend of Zelda, The - Ocarina of Time - Master Quest (USA) (GameCube)",
         ))
         assertEquals("Legend of Zelda, The - Ocarina of Time (Europe) (En,Fr,De)", Thumbnails.match(file, n64))
+        // Для GameCube у Ocarina of Time есть своя (японская) коробка
+        assertEquals("Zelda no Densetsu - Toki no Ocarina GC (Japan)", Thumbnails.portCover(file, GameSystem.GC))
+        assertNull(Thumbnails.portCover("Legend of Zelda - Ocarina of Time (Europe).z64", GameSystem.N64))
         // Номер части не трогаем
         assertEquals("Kingdom Hearts HD 2.5 ReMIX", com.retrohome.launcher.data.TitleParser.full("Kingdom Hearts HD 2.5 ReMIX.iso").title)
     }

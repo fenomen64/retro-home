@@ -584,6 +584,11 @@ class MetaRepository(
             }
             if (bytes != null) break
         }
+        // Порт со своей коробкой для этой консоли (Ocarina of Time на диске GameCube): картинка — коробка этой консоли,
+        // название и снимки — из списка исходной консоли
+        Thumbnails.portCover(g.fileName, g.system, title)?.let { port ->
+            thumbBytes(g.system, "Named_Boxarts", port, bothOn404 = true)?.let { bytes = it; DiagLog.add(tag(g) + ": обложка — коробка порта «$port»") }
+        }
         if (bytes == null) return null
         // Уменьшаем до разумного размера, чтобы не занимать память
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
