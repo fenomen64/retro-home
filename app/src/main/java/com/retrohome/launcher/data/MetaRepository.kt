@@ -565,16 +565,29 @@ class MetaRepository(
 
     /** Файл обложки и официальное название из базы. */
     private fun fetchCover(g: Game, title: String?): Triple<String, String, String>? {
-        val idx = index(g.system) ?: return null
-        val names = Thumbnails.matches(g.fileName, idx, title)
-        if (names.isEmpty()) return null.also { DiagLog.add(tag(g) + ": обложка — нет похожего имени в списке (файл «${g.fileName}»${title?.let { t -> ", название «$t»" }.orEmpty()})") }
-        var name = names.first()
+        // Игра другой консоли в чужой папке («Zelda (N64)» в папке GC) — сначала ищем в списке той консоли
+        val systems = listOfNotNull(Thumbnails.otherSystem(g.fileName, g.system), g.system)
+        var name = ""
         var bytes: ByteArray? = null
-        for (n in names) {
-            name = n
-            bytes = thumbBytes(g.system, "Named_Boxarts", n, bothOn404 = true)
+        for (sys in systems) {
+            val idx = index(sys) ?: continue
+            val names = Thumbnails.matches(g.fileName, idx, title)
+            if (names.isEmpty()) {
+                DiagLog.add(tag(g) + ": обложка — нет похожего имени в списке ${sys.short} (файл «${g.fileName}»${title?.let { t -> ", название «$t»" }.orEmpty()})")
+                continue
+            }
+            for (n in names) {
+                name = n
+                bytes = thumbBytes(sys, "Named_Boxarts", n, bothOn404 = true)
+                if (bytes != null) break
+                DiagLog.add(tag(g) + ": обложка «$n» — картинка не загрузилась (${lastProblem.get() ?: "нет на сервере"})")
+            }
             if (bytes != null) break
-            DiagLog.add(tag(g) + ": обложка «$n» — картинка не загрузилась (${lastProblem.get() ?: "нет на сервере"})")
+        }
+        // Порт со своей коробкой для этой консоли (Ocarina of Time на диске GameCube): картинка — коробка этой консоли,
+        // название и снимки — из списка исходной консоли
+        Thumbnails.portCover(g.fileName, g.system, title)?.let { port ->
+            thumbBytes(g.system, "Named_Boxarts", port, bothOn404 = true)?.let { bytes = it; DiagLog.add(tag(g) + ": обложка — коробка порта «$port»") }
         }
         if (bytes == null) return null
         // Уменьшаем до разумного размера, чтобы не занимать память
@@ -906,10 +919,17 @@ class MetaRepository(
     }
 
     /** Снимок экрана из игры (или заставка), уменьшенный и сохранённый рядом с обложками. */
+    /** Консоль, из списка которой взята обложка: у «Zelda (N64)» в папке GC — N64 (там и снимки). */
+    private fun thumbSystem(g: Game, thumb: String?): GameSystem {
+        val other = Thumbnails.otherSystem(g.fileName, g.system) ?: return g.system
+        return if (thumb != null && index(other)?.names?.contains(thumb) == true) other else g.system
+    }
+
     private fun fetchSnap(g: Game, thumb: String?): String? {
         if (thumb == null) return null
+        val sys = thumbSystem(g, thumb)
         for (dir in listOf("Named_Snaps", "Named_Titles")) {
-            val bytes = thumbBytes(g.system, dir, thumb) ?: continue
+            val bytes = thumbBytes(sys, dir, thumb) ?: continue
             return saveSnap(g, bytes)
         }
         return null
@@ -1128,7 +1148,7 @@ class MetaRepository(
     }
 
     companion object {
-        const val VERSION = "0.57"
+        const val VERSION = "0.58"
         /** Размер обложек Switch: пропорции коробки Switch (≈ 0.62). */
         const val SWITCH_W = 400
         const val SWITCH_H = 645
