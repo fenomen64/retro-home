@@ -914,10 +914,17 @@ class MetaRepository(
     }
 
     /** Снимок экрана из игры (или заставка), уменьшенный и сохранённый рядом с обложками. */
+    /** Консоль, из списка которой взята обложка: у «Zelda (N64)» в папке GC — N64 (там и снимки). */
+    private fun thumbSystem(g: Game, thumb: String?): GameSystem {
+        val other = Thumbnails.otherSystem(g.fileName, g.system) ?: return g.system
+        return if (thumb != null && index(other)?.names?.contains(thumb) == true) other else g.system
+    }
+
     private fun fetchSnap(g: Game, thumb: String?): String? {
         if (thumb == null) return null
+        val sys = thumbSystem(g, thumb)
         for (dir in listOf("Named_Snaps", "Named_Titles")) {
-            val bytes = thumbBytes(g.system, dir, thumb) ?: continue
+            val bytes = thumbBytes(sys, dir, thumb) ?: continue
             return saveSnap(g, bytes)
         }
         return null
