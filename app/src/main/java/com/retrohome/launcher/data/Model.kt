@@ -3,7 +3,15 @@ package com.retrohome.launcher.data
 import kotlinx.serialization.Serializable
 
 /** Язык интерфейса и описаний. */
-enum class Lang { RU, EN }
+enum class Lang {
+    RU, EN;
+
+    companion object {
+        /** Язык при первом запуске: русский, если система на русском, иначе английский. */
+        fun system(locale: java.util.Locale = java.util.Locale.getDefault()): Lang =
+            if (locale.language == "ru") RU else EN
+    }
+}
 
 /** Какой режим показывать. AUTO — по повороту устройства. */
 enum class ModeOverride { AUTO, CONSOLE, PHONE }

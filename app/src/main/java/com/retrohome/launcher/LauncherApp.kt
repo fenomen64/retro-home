@@ -767,42 +767,47 @@ class LauncherController(
         val now = System.currentTimeMillis()
         val df = java.text.SimpleDateFormat("dd.MM HH:mm", java.util.Locale.US)
         val sb = StringBuilder()
+        // Отчёт на языке интерфейса; журнал ниже — технические записи для разработчика
+        val eng = st.lang == Lang.EN
+        fun t(ru: String, en: String) = if (eng) en else ru
         val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
         sb.appendLine("Retro Home $version · Android ${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT}) · ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
         val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
         val caps = runCatching { cm?.getNetworkCapabilities(cm.activeNetwork) }.getOrNull()
         val net = when {
-            caps == null -> "нет"
-            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) -> "есть (VPN)"
-            else -> "есть"
+            caps == null -> t("нет", "no")
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) -> t("есть (VPN)", "yes (VPN)")
+            else -> t("есть", "yes")
         }
-        sb.appendLine("Интернет: $net · Язык: ${st.lang} · Автозагрузка: ${if (st.autoMeta) "вкл" else "ВЫКЛ"} · Почта для Википедии: ${if (st.contactEmail.isNullOrBlank()) "нет" else "указана"}")
-        sb.appendLine("Папка ROMs: ${if (st.romsTree == null) "НЕ ВЫБРАНА" else if (hasRomsAccess()) "выбрана, доступ есть" else "выбрана, НЕТ ДОСТУПА"} · сканирование: ${if (scan.time > 0) df.format(java.util.Date(scan.time)) else "не было"}")
-        sb.appendLine("Загрузка сейчас: ${metas.progress.value?.let { "идёт ${it.first}/${it.second}" } ?: if (metas.running) "идёт" else "не идёт"}${metas.problem.value?.let { " · последняя проблема: $it" }.orEmpty()}")
+        sb.appendLine(t("Интернет", "Internet") + ": $net · " + t("Язык", "Language") + ": ${st.lang} · " + t("Автозагрузка", "Auto download") + ": ${if (st.autoMeta) t("вкл", "on") else t("ВЫКЛ", "OFF")} · " +
+            t("Почта для Википедии", "Wikipedia email") + ": ${if (st.contactEmail.isNullOrBlank()) t("нет", "none") else t("указана", "set")}")
+        sb.appendLine(t("Папка ROMs", "ROMs folder") + ": ${if (st.romsTree == null) t("НЕ ВЫБРАНА", "NOT SELECTED") else if (hasRomsAccess()) t("выбрана, доступ есть", "selected, access OK") else t("выбрана, НЕТ ДОСТУПА", "selected, NO ACCESS")} · " +
+            t("сканирование", "scan") + ": ${if (scan.time > 0) df.format(java.util.Date(scan.time)) else t("не было", "never")}")
+        sb.appendLine(t("Загрузка сейчас", "Loading now") + ": ${metas.progress.value?.let { t("идёт", "running") + " ${it.first}/${it.second}" } ?: if (metas.running) t("идёт", "running") else t("не идёт", "idle")}${metas.problem.value?.let { t(" · последняя проблема: ", " · last problem: ") + it }.orEmpty()}")
         sb.appendLine()
-        sb.appendLine("Папки (${scan.folders.size}):")
+        sb.appendLine(t("Папки", "Folders") + " (${scan.folders.size}):")
         scan.folders.forEach { f ->
-            sb.appendLine("  ${f.name} → ${f.system?.name ?: if (f.detected == null) "не распознана" else "не используется"}: игр ${f.gameCount}")
+            sb.appendLine("  ${f.name} → ${f.system?.name ?: if (f.detected == null) t("не распознана", "not recognized") else t("не используется", "not used")}: " + t("игр", "games") + " ${f.gameCount}")
         }
         sb.appendLine()
-        sb.appendLine("Игры по консолям (всего ${scan.games.size}):")
+        sb.appendLine(t("Игры по консолям (всего", "Games by console (total") + " ${scan.games.size}):")
         scan.games.groupBy { it.system }.toSortedMap(compareBy { it.name }).forEach { (sys, list) ->
             val ms = list.map { meta[it.id] }
             sb.appendLine(
-                "  ${sys.name}: ${list.size} · обложки ${ms.count { it?.cover != null }} · описания ${ms.count { it?.descEn != null || it?.descRu != null }}" +
-                    " · не искали ${ms.count { it == null }} · ждут повтора ${ms.count { it != null && it.retryAt > now }}"
+                "  ${sys.name}: ${list.size} · " + t("обложки", "covers") + " ${ms.count { it?.cover != null }} · " + t("описания", "descriptions") + " ${ms.count { it?.descEn != null || it?.descRu != null }}" +
+                    " · " + t("не искали", "not searched") + " ${ms.count { it == null }} · " + t("ждут повтора", "waiting to retry") + " ${ms.count { it != null && it.retryAt > now }}"
             )
         }
         // Эмуляторы: что нашлось на устройстве и чем запускается каждая консоль
         sb.appendLine()
         val emus = apps.apps.value.filter { it.emulator != null }.distinctBy { it.packageName }
-        sb.appendLine("Эмуляторы на устройстве (${emus.size}):")
+        sb.appendLine(t("Эмуляторы на устройстве", "Emulators on the device") + " (${emus.size}):")
         emus.forEach { a ->
             val how = when {
-                com.retrohome.launcher.data.SpoofedEmulators.isSpoofable(a.packageName) -> "под чужим пакетом"
-                Launchers.knows(a.packageName) -> "известный"
-                com.retrohome.launcher.data.SpoofedEmulators.signatureOf(context, a.packageName) != null -> "узнан по экрану эмуляции"
-                else -> "по открытию файлов"
+                com.retrohome.launcher.data.SpoofedEmulators.isSpoofable(a.packageName) -> t("под чужим пакетом", "under another package")
+                Launchers.knows(a.packageName) -> t("известный", "known")
+                com.retrohome.launcher.data.SpoofedEmulators.signatureOf(context, a.packageName) != null -> t("узнан по экрану эмуляции", "recognized by its emulation screen")
+                else -> t("по открытию файлов", "by file opening")
             }
             sb.appendLine("  ${a.label} — ${a.packageName} → ${a.emulator!!.name} ($how)")
         }
@@ -810,15 +815,15 @@ class LauncherController(
         val looksLike = Regex("(?i)emu|eden|yuzu|citron|sudachi|ryujinx|dolphin|ppsspp|retroarch|vita3k|aethersx|nethersx|armsx|duckstation|melonds|drastic|azahar|lime3ds|citra|mupen|flycast|redream")
         apps.apps.value.filter { it.emulator == null && (looksLike.containsMatchIn(it.packageName) || looksLike.containsMatchIn(it.label)) }
             .distinctBy { it.packageName }.take(15).let { odd ->
-                if (odd.isNotEmpty()) sb.appendLine("  не распознаны: " + odd.joinToString(", ") { "${it.label} (${it.packageName})" })
+                if (odd.isNotEmpty()) sb.appendLine("  " + t("не распознаны", "not recognized") + ": " + odd.joinToString(", ") { "${it.label} (${it.packageName})" })
             }
         val systems = scan.games.map { it.system }.distinct().sortedBy { it.name }
         if (systems.isNotEmpty()) {
-            sb.appendLine("Чем запускаются игры:")
+            sb.appendLine(t("Чем запускаются игры:", "What runs the games:"))
             systems.forEach { sys ->
                 val options = runnerOptions(sys)
                 val chosen = runnerFor(sys)
-                sb.appendLine("  ${sys.name}: " + if (options.isEmpty()) "НЕТ ЭМУЛЯТОРА" else options.joinToString(", ") { r ->
+                sb.appendLine("  ${sys.name}: " + if (options.isEmpty()) t("НЕТ ЭМУЛЯТОРА", "NO EMULATOR") else options.joinToString(", ") { r ->
                     val pkg = Launchers.installedPackage(r, installedPackages())
                     (if (r.id == chosen?.id) "▶ " else "") + "${r.name} [$pkg]"
                 })
@@ -827,32 +832,32 @@ class LauncherController(
         val idx = metas.indexInfo()
         if (idx.isNotEmpty()) {
             sb.appendLine()
-            sb.appendLine("Списки обложек: " + idx.joinToString(", ") { (sys, n, t) -> "$sys $n (${df.format(java.util.Date(t))})" })
+            sb.appendLine(t("Списки обложек: ", "Cover lists: ") + idx.joinToString(", ") { (sys, n, t) -> "$sys $n (${df.format(java.util.Date(t))})" })
         }
         val missing = scan.games.filter { meta[it.id]?.cover == null }.take(10)
         if (missing.isNotEmpty()) {
             sb.appendLine()
-            sb.appendLine("Примеры игр без обложки:")
+            sb.appendLine(t("Примеры игр без обложки:", "Examples of games without a cover:"))
             missing.forEach { g ->
                 val m = meta[g.id]
                 val state = when {
-                    m == null -> "ещё не искали"
-                    m.retryAt > now -> "сбой, повтор через ${(m.retryAt - now) / 60_000 + 1} мин"
-                    m.coverTried -> "искали, не нашли"
-                    else -> "не искали"
+                    m == null -> t("ещё не искали", "not searched yet")
+                    m.retryAt > now -> t("сбой, повтор через %d мин", "failed, retry in %d min").format((m.retryAt - now) / 60_000 + 1)
+                    m.coverTried -> t("искали, не нашли", "searched, not found")
+                    else -> t("не искали", "not searched")
                 }
                 val desc = when {
-                    m?.descEn != null || m?.descRu != null -> "описание есть"
-                    m?.descTried == true -> "описание не найдено"
-                    else -> "описание не искали"
+                    m?.descEn != null || m?.descRu != null -> t("описание есть", "has description")
+                    m?.descTried == true -> t("описание не найдено", "description not found")
+                    else -> t("описание не искали", "description not searched")
                 }
                 sb.appendLine("  [${g.system.name}] «${g.fileName}» → «${titleOverride(g) ?: g.title}»: $state, $desc")
             }
         }
         val log = com.retrohome.launcher.data.DiagLog.snapshot()
         sb.appendLine()
-        sb.appendLine("Журнал (${log.size}):")
-        if (log.isEmpty()) sb.appendLine("  пусто — с запуска лаунчера загрузка не начиналась")
+        sb.appendLine(t("Журнал", "Log (technical notes for the developer, in Russian)") + " (${log.size}):")
+        if (log.isEmpty()) sb.appendLine(t("  пусто — с запуска лаунчера загрузка не начиналась", "  empty — no loading since the launcher started"))
         log.takeLast(150).forEach { sb.appendLine("  $it") }
         return sb.toString()
     }
