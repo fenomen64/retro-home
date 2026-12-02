@@ -129,6 +129,15 @@ sealed interface UpdateState {
     data class Failed(val reason: Reason, val release: UpdateCheck.Release? = null, val detail: String? = null) : UpdateState
 
     enum class Reason { NETWORK, RATE_LIMIT, NO_APK, DOWNLOAD, SIGNATURE, INSTALL }
+
+    /** Коды проблем проверки файла (в [Failed.detail] при [Reason.SIGNATURE]). */
+    object Sign {
+        const val CORRUPT = "corrupt"
+        /** Дальше — имя пакета. */
+        const val OTHER_APP = "other-app:"
+        const val NOT_NEWER = "not-newer"
+        const val MISMATCH = "signature"
+    }
 }
 
 class Updater(private val context: Context, private val scope: CoroutineScope) {
@@ -359,14 +368,14 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
         false
     }
 
-    /** null — файл годится; иначе — что не так. */
+    /** null — файл годится; иначе — код проблемы ([UpdateState.Sign]), текст на языке интерфейса подставляет экран. */
     private fun verify(file: File): String? {
         val pm = context.packageManager
         val archive = pm.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES)
-            ?: return "файл повреждён"
-        if (archive.packageName != context.packageName) return "это другое приложение (${archive.packageName})"
+            ?: return UpdateState.Sign.CORRUPT
+        if (archive.packageName != context.packageName) return UpdateState.Sign.OTHER_APP + archive.packageName
         val mine = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-        if (archive.longVersionCode <= mine.longVersionCode) return "версия не новее установленной"
+        if (archive.longVersionCode <= mine.longVersionCode) return UpdateState.Sign.NOT_NEWER
         val theirs = signers(archive.signingInfo)
         val ours = signers(mine.signingInfo)
         // Не смогли прочитать подпись из файла (бывает на старых Android) — решает сама система:
@@ -375,7 +384,7 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
             DiagLog.add("обновление: подпись файла не прочиталась — проверит Android при установке")
             return null
         }
-        if (theirs != ours) return "подпись не совпадает"
+        if (theirs != ours) return UpdateState.Sign.MISMATCH
         return null
     }
 

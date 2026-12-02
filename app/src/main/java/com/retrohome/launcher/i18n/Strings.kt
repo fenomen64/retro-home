@@ -587,6 +587,10 @@ val RU = Strings(
             failDownload = "Не удалось скачать файл — попробуйте ещё раз",
             failSignature = "Файл не прошёл проверку (%s) — установка отменена",
             failInstall = "Android не установил обновление",
+            signCorrupt = "файл повреждён",
+            signOtherApp = "это другое приложение: %s",
+            signNotNewer = "версия не новее установленной",
+            signMismatch = "подпись не совпадает",
             menuItem = "Обновить до %s",
             toast = "Retro Home: доступна версия %s — Настройки → Обновление",
             mb = "МБ",
@@ -995,6 +999,10 @@ val EN = Strings(
             failDownload = "Download failed — try again",
             failSignature = "The file failed the check (%s) — install cancelled",
             failInstall = "Android didn't install the update",
+            signCorrupt = "the file is damaged",
+            signOtherApp = "it is a different app: %s",
+            signNotNewer = "the version is not newer than the installed one",
+            signMismatch = "the signature doesn't match",
             menuItem = "Update to %s",
             toast = "Retro Home: version %s is available — Settings → Update",
             mb = "MB",
@@ -1214,6 +1222,10 @@ data class UpdateStrings(
     val failDownload: String,
     val failSignature: String,
     val failInstall: String,
+    val signCorrupt: String,
+    val signOtherApp: String,
+    val signNotNewer: String,
+    val signMismatch: String,
     val menuItem: String,
     val toast: String,
     val mb: String,
@@ -1223,6 +1235,17 @@ data class UpdateStrings(
     val notifText: String,
     val badge: String,
 ) {
+    /** Код проблемы проверки файла → текст на языке интерфейса. */
+    fun signProblem(code: String?): String = when {
+        code == null -> "?"
+        code == com.retrohome.launcher.data.UpdateState.Sign.CORRUPT -> signCorrupt
+        code.startsWith(com.retrohome.launcher.data.UpdateState.Sign.OTHER_APP) ->
+            signOtherApp.format(code.removePrefix(com.retrohome.launcher.data.UpdateState.Sign.OTHER_APP))
+        code == com.retrohome.launcher.data.UpdateState.Sign.NOT_NEWER -> signNotNewer
+        code == com.retrohome.launcher.data.UpdateState.Sign.MISMATCH -> signMismatch
+        else -> code
+    }
+
     fun sizeMb(bytes: Long) = if (bytes <= 0) "" else " · %.1f %s".format(java.util.Locale.ROOT, bytes / 1048576.0, mb)
 }
 
