@@ -250,7 +250,7 @@ class UpdateTest {
         compose.runOnIdle { state.value = UpdateState.Downloading(r, 0.45f) }
         compose.onNodeWithText("Скачивание… 45%").assertExists()
         compose.onRoot().captureRoboImage("build/screenshots/61_update_downloading.png")
-        compose.runOnIdle { state.value = UpdateState.Failed(UpdateState.Reason.SIGNATURE, r, "подпись не совпадает") }
+        compose.runOnIdle { state.value = UpdateState.Failed(UpdateState.Reason.SIGNATURE, r, UpdateState.Sign.MISMATCH) }
         compose.onNodeWithTag("updateStatus").assertTextEquals("Файл не прошёл проверку (подпись не совпадает) — установка отменена")
         compose.runOnIdle { state.value = UpdateState.NeedPermission(r) }
         compose.onNodeWithText("Разрешите установку обновлений").assertExists()

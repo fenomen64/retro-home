@@ -1036,6 +1036,7 @@ fun NetworkCheckScreen(
 
 /** Пометка в отчёте, что загрузка ещё идёт (тогда экран сам обновляет отчёт). */
 const val DIAG_RUNNING = "Загрузка сейчас: идёт"
+const val DIAG_RUNNING_EN = "Loading now: running"
 
 /**
  * Диагностика обложек и описаний: отчёт текстом, который можно отправить разработчику.
@@ -1076,7 +1077,7 @@ fun UpdateScreen(
                         com.retrohome.launcher.data.UpdateState.Reason.RATE_LIMIT -> u.failRateLimit
                         com.retrohome.launcher.data.UpdateState.Reason.NO_APK -> u.failNoApk
                         com.retrohome.launcher.data.UpdateState.Reason.DOWNLOAD -> u.failDownload
-                        com.retrohome.launcher.data.UpdateState.Reason.SIGNATURE -> u.failSignature.format(state.detail ?: "?")
+                        com.retrohome.launcher.data.UpdateState.Reason.SIGNATURE -> u.failSignature.format(u.signProblem(state.detail))
                         com.retrohome.launcher.data.UpdateState.Reason.INSTALL -> u.failInstall + (state.detail?.let { " ($it)" } ?: "")
                     }
                     else -> release?.let { u.available.format(it.version) } ?: u.current.format(current)
@@ -1164,7 +1165,7 @@ fun DiagnosticsScreen(
     // Пока идёт поиск, отчёт обновляется сам
     LaunchedEffect(round) {
         kotlinx.coroutines.delay(3000)
-        if (DIAG_RUNNING in text) round++
+        if (DIAG_RUNNING in text || DIAG_RUNNING_EN in text) round++
     }
     // Абзацы, а длинные (журнал) — кусками по 12 строк: каждый кусок — строка списка, крестовина листает по ним
     val blocks = remember(text) {
