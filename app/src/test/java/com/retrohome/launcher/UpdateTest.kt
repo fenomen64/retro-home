@@ -109,6 +109,20 @@ class UpdateTest {
     }
 
     @Test
+    fun notesInLauncherLanguage() {
+        val md = "### 🇷🇺 Русский\n- **Исправлены** обложки.\n\n### 🇬🇧 English\n- **Fixed** covers.\n"
+        assertEquals("- **Исправлены** обложки.", UpdateCheck.localNotes(md, english = false))
+        assertEquals("- **Fixed** covers.", UpdateCheck.localNotes(md, english = true))
+        assertEquals("• Fixed covers.", UpdateCheck.plainNotes(UpdateCheck.localNotes(md, english = true)))
+        // Общий текст до секций показывается на любом языке
+        assertEquals("Retro Home 0.62\n\n- Fixed covers.", UpdateCheck.localNotes("Retro Home 0.62\n## Русский\n- Обложки.\n## English\n- Fixed covers.", true))
+        // Старые описания без маркеров — целиком
+        assertEquals("- Только по-русски.", UpdateCheck.localNotes("- Только по-русски.\n", english = true))
+        // Нет секции нужного языка — весь текст
+        assertEquals("### Русский\n- Обложки.", UpdateCheck.localNotes("### Русский\n- Обложки.", english = true))
+    }
+
+    @Test
     fun startMenuOffersUpdateFirst() {
         val a = RecordingConsoleActions()
         val items = startMenu(RU, ModeOverride.AUTO, a, update = "0.39")
