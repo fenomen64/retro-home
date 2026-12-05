@@ -133,6 +133,33 @@ object UpdateCheck {
         return 0
     }
 
+    /**
+     * Описание релиза бывает на двух языках: секции под заголовками «### Русский» и «### English»
+     * (уровень заголовка любой, допустим флаг перед словом). Текст до первого заголовка — общий.
+     * Возвращает общий текст + секцию нужного языка. Нет маркеров или нет секции нужного языка — весь текст.
+     */
+    fun localNotes(md: String, english: Boolean): String {
+        val marker = Regex("""^#{1,6}\s*(?:\S+\s+)?(Русский|Russian|English|Английский)\s*:?\s*$""", RegexOption.IGNORE_CASE)
+        val common = StringBuilder()
+        val ru = StringBuilder()
+        val en = StringBuilder()
+        var cur: StringBuilder? = null
+        var found = false
+        for (line in md.lines()) {
+            val m = marker.find(line.trim())
+            if (m != null) {
+                found = true
+                val w = m.groupValues[1].lowercase()
+                cur = if (w == "english" || w == "английский") en else ru
+                continue
+            }
+            (cur ?: common).appendLine(line)
+        }
+        val part = if (english) en else ru
+        if (!found || part.isBlank()) return md.trim()
+        return (common.toString().trim() + "\n\n" + part.toString().trim()).trim()
+    }
+
     /** Заметки к релизу без разметки Markdown — для показа на экране. */
     fun plainNotes(md: String): String = md.lines().joinToString("\n") { line ->
         line.replace(Regex("""\*\*(.+?)\*\*"""), "$1")
