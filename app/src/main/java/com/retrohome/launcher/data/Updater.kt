@@ -32,13 +32,39 @@ object UpdateCheck {
     const val REPO = "fenomen64/retro-home"
     /** Последние выпуски одним запросом: из них — новейший и описания всех версий новее установленной. */
     const val LIST_URL = "https://api.github.com/repos/$REPO/releases?per_page=30"
+    /** Страница «последний выпуск» на сайте (не API): GitHub отвечает переадресацией на .../releases/tag/v0.61. */
     const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
 
     /**
-     * Автопроверка — примерно раз в час (не чаще, чем раз в 55 минут). Один запрос к api.github.com —
-     * далеко от лимита GitHub (60 запросов в час без входа).
+     * Автопроверка — не чаще раза в 15 минут. Сначала смотрим номер последнего выпуска на сайте GitHub
+     * (это не API и не тратит лимит 60 запросов в час), и только если вышло что-то новое — один запрос
+     * к API за описанием. Условные запросы (ETag) без входа в GitHub лимит всё равно тратят.
      */
-    const val INTERVAL_MS = 110_000L
+    const val INTERVAL_MS = 15 * 60_000L
+
+    /** Переадресация со страницы последнего выпуска → номер версии без «v» (null — не похоже на выпуск). */
+    fun tagFromLocation(location: String?): String? =
+        location?.substringAfter("/releases/tag/", "")?.substringBefore('?')?.substringBefore('#')
+            ?.let { java.net.URLDecoder.decode(it, "UTF-8") }?.removePrefix("v")?.trim()?.takeIf { it.isNotEmpty() && it[0].isDigit() }
+
+    /**
+     * До какого момента (мс) не обращаться к API после отказа: по заголовкам GitHub X-RateLimit-Reset
+     * (секунды эпохи) или Retry-After (секунды); без них — час.
+     */
+    fun limitedUntil(now: Long, reset: String?, retryAfter: String?): Long {
+        reset?.trim()?.toLongOrNull()?.let { if (it * 1000 > now) return minOf(it * 1000, now + 2 * 3_600_000L) }
+        retryAfter?.trim()?.toLongOrNull()?.let { if (it > 0) return now + minOf(it, 7_200L) * 1000 }
+        return now + 3_600_000L
+    }
+
+    /** Выпуск, о котором известен только номер (API недоступен): APK по обычной ссылке релиза. */
+    fun bareRelease(version: String) = Release(
+        version = version,
+        apkUrl = "https://github.com/$REPO/releases/download/v$version/RetroHome-$version.apk",
+        size = 0,
+        notes = "",
+        page = "https://github.com/$REPO/releases/tag/v$version",
+    )
 
     data class Release(
         val version: String,
@@ -250,30 +276,59 @@ class Updater(private val context: Context, private val scope: CoroutineScope) {
     private val cacheFile get() = File(context.filesDir, "releases-cache.json")
 
     private fun fetchLatest(): UpdateState = try {
+        // 1. Номер последнего выпуска — с сайта GitHub, без API (лимит 60 запросов в час не тратится)
+        val latest = runCatching { latestFromSite() }.getOrNull()
+        val cached = if (cacheFile.exists()) runCatching { UpdateCheck.parseList(cacheFile.readText(), currentVersion) }.getOrNull() else null
+        // 2. Ничего нового не вышло — описание уже есть, к API не обращаемся
+        if (latest != null && cached != null && UpdateCheck.compare(cached.version, latest) == 0) stateOf(cached)
+        // 3. GitHub недавно отказал — ждём сброса лимита; если новая версия видна на сайте, предлагаем её и так
+        else if (System.currentTimeMillis() < prefs.getLong("limitedUntil", 0L)) limited(latest, cached, "ждём сброса лимита")
+        else fetchList(latest, cached)
+    } catch (e: Exception) {
+        UpdateState.Failed(UpdateState.Reason.NETWORK, detail = e.javaClass.simpleName)
+    }
+
+    private fun stateOf(r: UpdateCheck.Release): UpdateState =
+        if (UpdateCheck.isNewer(r.version, currentVersion)) UpdateState.Available(r) else UpdateState.UpToDate(r.version)
+
+    /** API ограничил запросы: если сайт показал более новую версию — она всё равно доступна (без описания). */
+    private fun limited(latest: String?, cached: UpdateCheck.Release?, detail: String): UpdateState = when {
+        latest != null && UpdateCheck.isNewer(latest, currentVersion) ->
+            UpdateState.Available(cached?.takeIf { UpdateCheck.compare(it.version, latest) == 0 } ?: UpdateCheck.bareRelease(latest))
+        latest != null -> UpdateState.UpToDate(latest)
+        else -> UpdateState.Failed(UpdateState.Reason.RATE_LIMIT, detail = detail)
+    }
+
+    private fun latestFromSite(): String? {
+        val c = open(UpdateCheck.RELEASES_PAGE)
+        c.instanceFollowRedirects = false
+        c.requestMethod = "HEAD"
+        return try {
+            if (c.responseCode in 300..399) UpdateCheck.tagFromLocation(c.getHeaderField("Location")) else null
+        } finally { c.disconnect() }
+    }
+
+    private fun fetchList(latest: String?, cached: UpdateCheck.Release?): UpdateState {
         val c = open(UpdateCheck.LIST_URL)
         c.setRequestProperty("Accept", "application/vnd.github+json")
-        // Условный запрос: если выпусков не прибавилось, GitHub отвечает «304 не изменилось»,
-        // и такие ответы не входят в лимит 60 запросов в час — поэтому проверять можно часто
+        // Условный запрос: если выпусков не прибавилось, GitHub отвечает «304 не изменилось»
         val etag = prefs.getString("etag", null)
         if (etag != null && cacheFile.exists()) c.setRequestProperty("If-None-Match", etag)
-        when (val code = c.responseCode) {
+        return when (val code = c.responseCode) {
             200, 304 -> {
                 val body = if (code == 304) cacheFile.readText() else c.inputStream.bufferedReader().use { it.readText() }.also { b ->
                     runCatching { cacheFile.writeText(b) }
                     c.getHeaderField("ETag")?.let { prefs.edit().putString("etag", it).apply() }
                 }
-                val r = UpdateCheck.parseList(body, currentVersion)
-                when {
-                    r == null -> UpdateState.Failed(UpdateState.Reason.NO_APK)
-                    UpdateCheck.isNewer(r.version, currentVersion) -> UpdateState.Available(r)
-                    else -> UpdateState.UpToDate(r.version)
-                }
+                UpdateCheck.parseList(body, currentVersion)?.let { stateOf(it) } ?: UpdateState.Failed(UpdateState.Reason.NO_APK)
             }
-            403, 429 -> UpdateState.Failed(UpdateState.Reason.RATE_LIMIT, detail = "HTTP $code")
+            403, 429 -> {
+                val until = UpdateCheck.limitedUntil(System.currentTimeMillis(), c.getHeaderField("X-RateLimit-Reset"), c.getHeaderField("Retry-After"))
+                prefs.edit().putLong("limitedUntil", until).apply()
+                limited(latest, cached, "HTTP $code")
+            }
             else -> UpdateState.Failed(UpdateState.Reason.NETWORK, detail = "HTTP $code")
         }
-    } catch (e: Exception) {
-        UpdateState.Failed(UpdateState.Reason.NETWORK, detail = e.javaClass.simpleName)
     }
 
     private fun open(url: String): HttpURLConnection = (URL(url).openConnection() as HttpURLConnection).apply {
