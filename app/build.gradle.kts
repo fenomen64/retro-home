@@ -17,8 +17,8 @@ android {
         applicationId = "com.retrohome.launcher"
         minSdk = 29
         targetSdk = 35
-        versionCode = 62
-        versionName = "0.60"
+        versionCode = 63
+        versionName = "0.61"
     }
 
     // Ключ подписи хранится только локально, в keystore.properties (в репозиторий не попадает).
