@@ -1126,7 +1126,10 @@ fun UpdateScreen(
             item { FocusRow(onClick = { onOpenPage(release) }, id = "page") { TitleAndDesc(u.openPage, u.openPageDesc) } }
             // Что нового во всех версиях между установленной и новейшей, от старой к новой
             val changes = release?.changes.orEmpty()
-                .map { (v, n) -> v to com.retrohome.launcher.data.UpdateCheck.plainNotes(n) }
+                .map { (v, n) ->
+                    val local = com.retrohome.launcher.data.UpdateCheck.localNotes(n, english = s.lang == com.retrohome.launcher.data.Lang.EN)
+                    v to com.retrohome.launcher.data.UpdateCheck.plainNotes(local)
+                }
                 .filter { it.second.isNotBlank() }
             if (changes.isNotEmpty()) {
                 item { Text(u.whatsNew, color = Palette.dim, fontSize = 13.sp, modifier = Modifier.padding(start = 24.dp, top = 12.dp, bottom = 2.dp)) }
