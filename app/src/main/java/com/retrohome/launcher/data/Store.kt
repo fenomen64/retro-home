@@ -32,7 +32,9 @@ class Store(private val file: File, scope: CoroutineScope) {
     }
 
     private fun load(): LauncherData = try {
-        if (file.exists()) json.decodeFromString(LauncherData.serializer(), file.readText()) else LauncherData()
+        if (file.exists()) json.decodeFromString(LauncherData.serializer(), file.readText())
+        // Первый запуск: язык интерфейса — по языку системы (англоязычные не видят русский с порога)
+        else LauncherData(settings = Settings(lang = Lang.system()))
     } catch (e: Exception) {
         // Повреждённый файл не должен ломать запуск; оставляем копию для разбора.
         file.copyTo(File(file.parentFile, file.name + ".broken"), overwrite = true)

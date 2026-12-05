@@ -105,7 +105,7 @@ class DiagnosticsTest {
         val c = LauncherController(app, store, AppRepository(app, scope), GameLibrary(app, scope), repo(object : Transport {
             override fun open(url: String, accept: String?, userAgent: String) = HttpResponse(404)
         }), scope)
-        store.update { d -> d.copy(settings = d.settings.copy(contactEmail = "someone@example.com", raKey = "SECRETKEY")) }
+        store.update { d -> d.copy(settings = d.settings.copy(lang = com.retrohome.launcher.data.Lang.RU, contactEmail = "someone@example.com", raKey = "SECRETKEY")) }
         DiagLog.add("Сканирование: папок 1, игр 0")
         val report = c.diagnostics()
         assertTrue(report, "Почта для Википедии: указана" in report)
@@ -114,6 +114,21 @@ class DiagnosticsTest {
         assertTrue(report, "Папка ROMs: НЕ ВЫБРАНА" in report)
         assertTrue(report, "Сканирование: папок 1, игр 0" in report)
         assertTrue(report, report.startsWith("Retro Home"))
+    }
+
+    @Test fun englishReportHasNoRussianOutsideTheLog() {
+        val app = RuntimeEnvironment.getApplication()
+        File(app.filesDir, "diag_en.json").delete()
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val store = Store(File(app.filesDir, "diag_en.json"), scope)
+        val c = LauncherController(app, store, AppRepository(app, scope), GameLibrary(app, scope), repo(object : Transport {
+            override fun open(url: String, accept: String?, userAgent: String) = HttpResponse(404)
+        }), scope)
+        store.update { d -> d.copy(settings = d.settings.copy(lang = com.retrohome.launcher.data.Lang.EN)) }
+        val report = c.diagnostics()
+        val head = report.substringBefore("\nLog (")
+        assertTrue(report, "ROMs folder: NOT SELECTED" in head)
+        assertFalse(head, Regex("[А-Яа-яЁё]").containsMatchIn(head))
     }
 
     @Test fun shareButtonSendsTheReport() {
