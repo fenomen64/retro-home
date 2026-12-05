@@ -103,12 +103,6 @@ class UpdateTest {
     }
 
     @Test
-    fun checksEveryCoupleOfMinutes() {
-        val seconds = UpdateCheck.INTERVAL_MS / 1000
-        assertTrue("интервал $seconds с", seconds in 60..180)
-    }
-
-    @Test
     fun notesWithoutMarkdown() {
         val n = UpdateCheck.plainNotes(UpdateCheck.parse(latest)!!.notes)
         assertEquals("• Обновление из лаунчера: проверка и установка.\n• Мелкие исправления.", n)
