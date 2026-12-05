@@ -69,6 +69,8 @@ jobs:
           # Описание — раздел «## <версия>» из CHANGELOG.md
           awk -v v="$V" '$0 ~ "^## " { f = ($2 == v); next } f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "Retro Home $V" > notes.md
+          # Описание пишется на двух языках (### Русский / ### English), лаунчер показывает секцию на своём языке
+          grep -qE '^#{1,6} .*English' notes.md || echo "::warning::В разделе $V CHANGELOG.md нет секции «### English»"
           cp app/build/outputs/apk/release/app-release.apk "RetroHome-$V.apk"
           gh release create "v$V" "RetroHome-$V.apk" --title "Retro Home $V" --notes-file notes.md --target "$GITHUB_SHA"
           rm -f keystore/release.jks keystore.properties

@@ -11,7 +11,8 @@ Kotlin + Jetpack Compose, AGP 8.13, Kotlin 2.2, Gradle 8.14, JDK 21, minSdk 29 /
 
 ## Как выпускать обновление
 1. Поднять `versionCode`/`versionName` в `app/build.gradle.kts` и `MetaRepository.VERSION`.
-2. Добавить раздел `## x.yy` в `CHANGELOG.md` (простым языком, для пользователя).
+2. Добавить раздел `## x.yy` в `CHANGELOG.md` (простым языком, для пользователя) — на двух языках: секции `### Русский` и `### English`
+   (лаунчер показывает секцию на своём языке; формат — в начале `CHANGELOG.md`).
 3. `./gradlew testDebugUnitTest assembleDebug` — всё зелёное.
 4. Коммит (автор — noreply-адрес `fenomen64@users.noreply.github.com`), push в `main`.
 5. GitHub Actions (`release.yml`) сам собирает подписанный APK и публикует релиз `v<версия>` с файлом `RetroHome-<версия>.apk`.
