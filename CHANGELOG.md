@@ -13,6 +13,13 @@
     ### English
     - **What changed.** Details in plain words.
 
+## 0.62
+### Русский
+- **Описание обновления на вашем языке.** В окне «Обновление» теперь показывается только текст на языке лаунчера — русском или английском. Описания выпусков на GitHub пишутся на двух языках.
+
+### English
+- **Update notes in your language.** The Update screen now shows only the text in the launcher's language, English or Russian. Release notes on GitHub are now written in both languages.
+
 ## 0.61
 - **Больше нет сообщения «GitHub временно ограничил запросы».** Лаунчер узнаёт о новой версии со страницы выпусков GitHub, не тратя лимит запросов, и проверяет раз в 15 минут, а не каждые 2. Даже если лимит кончился (например, из-за других приложений в той же сети), новая версия всё равно будет предложена.
 
