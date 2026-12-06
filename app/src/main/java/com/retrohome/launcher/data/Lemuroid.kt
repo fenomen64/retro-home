@@ -20,7 +20,8 @@ object Lemuroid {
     val systems: List<GameSystem> = listOf(
         GameSystem.NES, GameSystem.SNES, GameSystem.N64, GameSystem.GB, GameSystem.GBC, GameSystem.GBA,
         GameSystem.NDS, GameSystem.N3DS, GameSystem.PS1, GameSystem.PSP, GameSystem.MD, GameSystem.SMS,
-        GameSystem.GG, GameSystem.ARCADE, GameSystem.PCE,
+        GameSystem.GG, GameSystem.ARCADE, GameSystem.PCE, GameSystem.SEGACD, GameSystem.A2600, GameSystem.A7800,
+        GameSystem.LYNX, GameSystem.NGP, GameSystem.WS, GameSystem.DOS,
     )
 
     /** Номер игры в библиотеке Lemuroid по сокращённому названию (см. [normalize]). */

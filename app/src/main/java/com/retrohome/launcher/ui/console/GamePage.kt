@@ -414,7 +414,7 @@ private fun PageButtonView(b: PageButton, e: ConsoleEntry, selected: Boolean, on
     }
     val bg by animateColorAsState(if (selected) Palette.accent else Palette.surface.copy(alpha = 0.85f), tween(160), label = "bg")
     val goldness = fill.value
-    val baseText = if (selected) Color.White else Palette.text
+    val baseText = if (selected) Palette.onAccent else Palette.text
     val textColor = lerp(baseText, OnGold, (goldness * 1.6f).coerceIn(0f, 1f))
     val scale by animateFloatAsState(if (selected) 1.06f else 1f, spring(dampingRatio = 0.6f, stiffness = 500f), label = "scale")
     Box(

@@ -1165,7 +1165,7 @@ fun MenuPanel(
                     )
                     if (m.highlight) {
                         Text(
-                            s.ext.upd.badge, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                            s.ext.upd.badge, color = Palette.onAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.accent).padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }

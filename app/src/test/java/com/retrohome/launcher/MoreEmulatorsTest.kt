@@ -28,7 +28,7 @@ class MoreEmulatorsLogicTest {
 
     @Test fun explusalphaEmulatorsAreRecognized() {
         assertEquals("mdemu", Emulators.match("com.explusalpha.MdEmu", "MD.emu")!!.id)
-        assertEquals(listOf(GameSystem.MD, GameSystem.SMS, GameSystem.GG), Emulators.match("com.explusalpha.MdEmu", "MD.emu")!!.systems)
+        assertEquals(listOf(GameSystem.MD, GameSystem.SMS, GameSystem.GG, GameSystem.SEGACD, GameSystem.S32X), Emulators.match("com.explusalpha.MdEmu", "MD.emu")!!.systems)
         assertEquals("nesemu", Emulators.match("com.explusalpha.NesEmu", "NES.emu")!!.id)
         assertEquals("snes9xplus", Emulators.match("com.explusalpha.Snes9xPlus", "Snes9x EX+")!!.id)
         assertEquals("gbaemu", Emulators.match("com.explusalpha.GbaEmu", "GBA.emu")!!.id)
