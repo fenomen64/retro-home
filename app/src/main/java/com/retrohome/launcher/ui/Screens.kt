@@ -501,7 +501,7 @@ private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 7.dp)
     ) {
-        Text(text, color = if (selected) Color.White else Palette.text, fontSize = 13.sp)
+        Text(text, color = if (selected) Palette.onAccent else Palette.text, fontSize = 13.sp)
     }
 }
 

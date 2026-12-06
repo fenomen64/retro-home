@@ -203,6 +203,7 @@ data class Strings(
     val accentBlue: String,
     val accentPurple: String,
     val accentPink: String,
+    val accentWhite: String,
     val tabColors: String,
     val tabColorsDesc: String,
     val consoleTabs: String,
@@ -266,7 +267,7 @@ data class Strings(
 
     fun accentName(id: String) = when (id) {
         "orange" -> accentOrange; "gold" -> accentGold; "green" -> accentGreen; "teal" -> accentTeal
-        "blue" -> accentBlue; "purple" -> accentPurple; "pink" -> accentPink; else -> accentCoral
+        "blue" -> accentBlue; "purple" -> accentPurple; "pink" -> accentPink; "white" -> accentWhite; else -> accentCoral
     }
 
     fun hapticsName(id: String) = when (id) { "off" -> hapticsOff; "medium" -> hapticsMedium; "strong" -> hapticsStrong; else -> hapticsLight }
@@ -494,6 +495,7 @@ val RU = Strings(
     accentBlue = "Синий",
     accentPurple = "Фиолетовый",
     accentPink = "Розовый",
+    accentWhite = "Белый",
     tabColors = "Цвета консолей",
     tabColorsDesc = "Вкладка каждой консоли окрашивается в её цвет",
     consoleTabs = "Вкладки консоли",
@@ -906,6 +908,7 @@ val EN = Strings(
     accentBlue = "Blue",
     accentPurple = "Purple",
     accentPink = "Pink",
+    accentWhite = "White",
     tabColors = "Console colors",
     tabColorsDesc = "Each console tab takes on the console's color",
     consoleTabs = "Console tabs",

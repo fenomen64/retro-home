@@ -83,8 +83,14 @@ object Themes {
         "blue" to Color(0xFF4C8DFF),
         "purple" to Color(0xFF9B6BFF),
         "pink" to Color(0xFFFF5FA2),
+        "white" to Color(0xFFFFFFFF),
     )
-    fun accent(id: String) = accents.firstOrNull { it.first == id }?.second ?: accents.first().second
+    /** На светлой теме белый не виден на белом фоне — там «белое» выделение рисуется тёмно-графитовым. */
+    private val WHITE_ON_LIGHT = Color(0xFF2A2D38)
+    fun accent(id: String, light: Boolean = false): Color {
+        if (id == "white" && light) return WHITE_ON_LIGHT
+        return accents.firstOrNull { it.first == id }?.second ?: accents.first().second
+    }
 }
 
 /**
@@ -97,7 +103,7 @@ object Palette {
 
     fun apply(themeId: String, accentId: String) {
         theme = Themes.of(themeId)
-        accentColor = Themes.accent(accentId)
+        accentColor = Themes.accent(accentId, theme.light)
     }
 
     val bgTop get() = theme.bgTop
@@ -105,6 +111,8 @@ object Palette {
     val surface get() = theme.surface
     val surfaceHi get() = theme.surfaceHi
     val accent get() = accentColor
+    /** Цвет текста и значков поверх заливки акцентом: на светлом (белом) акценте — тёмный. */
+    val onAccent get() = if (accentColor.luminance() > 0.6f) Color(0xFF15161C) else Color.White
     val text get() = theme.text
     val dim get() = theme.dim
     val scrim get() = theme.scrim

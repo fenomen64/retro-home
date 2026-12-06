@@ -39,6 +39,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.click
+import androidx.compose.ui.graphics.luminance
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.retrohome.launcher.data.AppInfo
 import com.retrohome.launcher.data.GameSystem as GS
@@ -1048,6 +1049,34 @@ class ScreensTest {
         compose.mainClock.advanceTimeBy(800)
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("$SHOTS/28_oled_theme.png")
+    }
+
+    /** Белый цвет выделения: на тёмной теме текст на белом — тёмный, на светлой теме «белый» рисуется графитом. */
+    @Test
+    @Config(qualifiers = "w768dp-h432dp-land-xhdpi")
+    fun whiteAccent() {
+        val P = com.retrohome.launcher.ui.Palette
+        val sk = com.retrohome.launcher.data.Game("sk", "/r/sk.iso", GS.GC, "Skies of Arcadia Legends", listOf("USA"), "gc", discs = emptyList())
+        val gi = com.retrohome.launcher.ui.console.GamesInfo(listOf(sk), true, emptyMap()) { "Dolphin" }
+        val state = ConsoleState().apply { tabId = "sys:GC" }
+        compose.runOnIdle { P.apply("night", "white") }
+        assertEquals(androidx.compose.ui.graphics.Color.White, P.accent)
+        assertTrue(P.onAccent.luminance() < 0.1f)
+        show { ConsoleHome(buildConsoleTabs(sampleApps, sampleData, RU, gi), state, ModeOverride.AUTO, false, RecordingConsoleActions(), tabColors = false) }
+        compose.mainClock.advanceTimeBy(800)
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$SHOTS/28w_white_accent_home.png")
+        compose.runOnIdle { pads.dispatch(Pad.CONFIRM) }
+        compose.mainClock.advanceTimeBy(600)
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$SHOTS/28w_white_accent_game_page.png")
+        compose.runOnIdle { P.apply("light", "white") }
+        assertTrue(P.accent.luminance() < 0.1f)
+        assertEquals(androidx.compose.ui.graphics.Color.White, P.onAccent)
+        compose.mainClock.advanceTimeBy(800)
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("$SHOTS/28w_white_accent_light.png")
+        assertEquals("Белый", RU.accentName("white"))
     }
 
     @Test
