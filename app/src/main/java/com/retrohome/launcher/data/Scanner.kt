@@ -80,7 +80,7 @@ object Scanner {
         for (f in files) {
             if (f.name.lowercase() in hidden) continue
             // Switch: обновления (ID на …800) и дополнения — не отдельные игры
-            if (system == GameSystem.SWITCH) {
+            if (system == GameSystem.SWITCH || system == GameSystem.SWITCH2) {
                 val tid = switchTitleId.find(f.name)?.value
                 if (tid != null && !tid.endsWith("000")) continue
             }

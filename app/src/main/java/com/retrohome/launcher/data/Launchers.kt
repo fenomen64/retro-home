@@ -87,6 +87,16 @@ object Launchers {
         GameSystem.PCE to "mednafen_pce_fast",
         GameSystem.GC to "dolphin",
         GameSystem.WII to "dolphin",
+        GameSystem.SEGACD to "genesis_plus_gx",
+        GameSystem.S32X to "picodrive",
+        GameSystem.VB to "mednafen_vb",
+        GameSystem.A2600 to "stella",
+        GameSystem.A7800 to "prosystem",
+        GameSystem.LYNX to "handy",
+        GameSystem.NGP to "mednafen_ngp",
+        GameSystem.WS to "mednafen_wswan",
+        GameSystem.MSX to "bluemsx",
+        GameSystem.DOS to "dosbox_pure",
     )
 
     private val melonActions = mapOf(
@@ -214,7 +224,7 @@ object Launchers {
             packages = listOf("com.fastemulator.gbc"),
             activities = listOf("com.fastemulator.gbc.EmulatorActivity"),
         ) { c -> base(c, Intent.ACTION_VIEW).setData(c.uri) },
-        imagine("mdemu", "MD.emu", setOf(GameSystem.MD, GameSystem.SMS, GameSystem.GG), "com.explusalpha.MdEmu"),
+        imagine("mdemu", "MD.emu", setOf(GameSystem.MD, GameSystem.SMS, GameSystem.GG, GameSystem.SEGACD, GameSystem.S32X), "com.explusalpha.MdEmu"),
         imagine("nesemu", "NES.emu", setOf(GameSystem.NES), "com.explusalpha.NesEmu"),
         imagine("snes9xplus", "Snes9x EX+", setOf(GameSystem.SNES), "com.explusalpha.Snes9xPlus"),
         imagine("gbaemu", "GBA.emu", setOf(GameSystem.GBA), "com.explusalpha.GbaEmu"),
@@ -222,6 +232,22 @@ object Launchers {
         imagine("pceemu", "PCE.emu", setOf(GameSystem.PCE), "com.explusalpha.PceEmu"),
         imagine("neoemu", "NEO.emu", setOf(GameSystem.ARCADE), "com.explusalpha.NeoEmu", "com.explusalpha.neoemu"),
         imagine("saturnemu", "Saturn.emu", setOf(GameSystem.SATURN), "com.explusalpha.SaturnEmu"),
+        imagine("a2600emu", "2600.emu", setOf(GameSystem.A2600), "com.explusalpha.A2600Emu"),
+        imagine("lynxemu", "Lynx.emu", setOf(GameSystem.LYNX), "com.explusalpha.LynxEmu"),
+        imagine("ngpemu", "NGP.emu", setOf(GameSystem.NGP), "com.explusalpha.NgpEmu"),
+        imagine("swanemu", "Swan.emu", setOf(GameSystem.WS), "com.explusalpha.SwanEmu"),
+        imagine("msxemu", "MSX.emu", setOf(GameSystem.MSX), "com.explusalpha.MsxEmu"),
+        LaunchRecipe(
+            // hakuX (первый Xbox): LauncherActivity принимает «открыть файл» (file/content, любой тип) — образ .iso / .xiso
+            "hakux", "hakuX", setOf(GameSystem.XBOX),
+            packages = listOf("com.rfandango.haku_x", "com.rfandango.haku_x.debug"),
+            activities = listOf("com.rfandango.haku_x.LauncherActivity"),
+        ) { c ->
+            base(c, Intent.ACTION_VIEW).apply {
+                addCategory(Intent.CATEGORY_DEFAULT)
+                setDataAndType(c.uri, "application/octet-stream")
+            }.grantUri(c.uri).grantTree(c.tree)
+        },
         LaunchRecipe(
             // Vita3K запускает уже установленную в нём игру по номеру: «-r PCSE00120»
             "vita3k", "Vita3K", setOf(GameSystem.VITA),
@@ -346,6 +372,19 @@ object Launchers {
                 if (withType) setDataAndType(c.uri, "application/octet-stream") else setData(c.uri)
                 putExtra(Intent.EXTRA_STREAM, c.uri)
             }.grantUri(c.uri).grantTree(c.tree)
+        }
+
+    /**
+     * Эмулятор узнан, но файл игры он принять не умеет (игры добавляются внутри него, как в PS4-эмуляторах):
+     * по игре открываем сам эмулятор — дальше игра выбирается в нём.
+     */
+    fun openApp(pkg: String, name: String, systems: Set<GameSystem>, activity: String): LaunchRecipe =
+        LaunchRecipe(Emulators.AUTO_PREFIX + pkg, name, systems, packages = listOf(pkg), activities = listOf(activity)) { c ->
+            Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
+                setClassName(c.pkg, c.activity)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+            }
         }
 
     /** Установленный пакет для рецепта, если он есть. */

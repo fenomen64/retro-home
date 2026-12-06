@@ -254,10 +254,17 @@ class LauncherController(
                 com.retrohome.launcher.data.SpoofedEmulators.signatureOf(context, a.packageName)?.let { sig ->
                     Launchers.forSignature(sig.recipeId, a.packageName, a.label)?.let { return@mapNotNull it }
                 }
-                val (activity, withType) = com.retrohome.launcher.data.FileOpeners.activityOf(context, a.packageName) ?: return@mapNotNull null
                 val def = a.emulator!!
-                Launchers.generic(a.packageName, if (def.id.startsWith(com.retrohome.launcher.data.Emulators.AUTO_PREFIX)) a.label else def.name,
-                    def.systems.toSet(), activity, withType)
+                val name = if (def.id.startsWith(com.retrohome.launcher.data.Emulators.AUTO_PREFIX)) a.label else def.name
+                val opener = com.retrohome.launcher.data.FileOpeners.activityOf(context, a.packageName)
+                if (opener != null) {
+                    Launchers.generic(a.packageName, name, def.systems.toSet(), opener.first, opener.second)
+                } else {
+                    // Файл игры не принимает — открываем сам эмулятор
+                    val main = context.packageManager.getLaunchIntentForPackage(a.packageName)?.component?.className
+                        ?: return@mapNotNull null
+                    Launchers.openApp(a.packageName, name, def.systems.toSet(), main)
+                }
             }
         autoCache = list to recipes
         return recipes

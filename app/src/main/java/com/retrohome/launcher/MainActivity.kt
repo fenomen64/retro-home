@@ -324,7 +324,7 @@ open class MainActivity : ComponentActivity() {
                     isAppearanceLightNavigationBars = lightBars
                 }
             }
-            MaterialTheme(colorScheme = if (Palette.theme.light) lightColorScheme(primary = Palette.accent) else darkColorScheme(primary = Palette.accent)) {
+            MaterialTheme(colorScheme = if (Palette.theme.light) lightColorScheme(primary = Palette.accent, onPrimary = Palette.onAccent) else darkColorScheme(primary = Palette.accent, onPrimary = Palette.onAccent)) {
                 CompositionLocalProvider(
                     LocalStrings provides stringsFor(data.settings.lang),
                     LocalPadRegistry provides pads,

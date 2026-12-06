@@ -13,6 +13,17 @@
     ### English
     - **What changed.** Details in plain words.
 
+## 0.63
+### Русский
+- **Белый цвет выделения.** В настройках оформления появился белый цвет выделения. На тёмных темах текст на белом выделении тёмный, на светлой теме выделение рисуется графитовым, чтобы его было видно.
+- **Новые консоли.** Лаунчер узнаёт папки, файлы игр и обложки для Xbox, Xbox 360, PS4, PS5, Switch 2, Sega CD, 32X, Virtual Boy, Atari 2600/7800/Lynx, Neo Geo Pocket, WonderSwan, MSX и DOS.
+- **Новые эмуляторы.** hakuX (первый Xbox, игра запускается сразу), X1 BOX, xemu, aX360e, XenDroid, aPS3e, ARMSX3, Bachata S4, Kenji-NX, Panda3DS, Azahar Plus, Play!, DamonPS2, FPse, Reicast, ClassicBoy, DOSBox, fMSX и эмуляторы *.emu. Если эмулятор не умеет открывать игру по файлу, по нажатию на игру открывается сам эмулятор. Приложения Microsoft и Sony больше не считаются эмуляторами.
+
+### English
+- **White highlight color.** The appearance settings now offer a white highlight color. On dark themes the text on the white highlight is dark; on the light theme the highlight is drawn in graphite so it stays visible.
+- **New consoles.** The launcher now recognises folders, game files and covers for Xbox, Xbox 360, PS4, PS5, Switch 2, Sega CD, 32X, Virtual Boy, Atari 2600/7800/Lynx, Neo Geo Pocket, WonderSwan, MSX and DOS.
+- **New emulators.** hakuX (original Xbox, starts the game directly), X1 BOX, xemu, aX360e, XenDroid, aPS3e, ARMSX3, Bachata S4, Kenji-NX, Panda3DS, Azahar Plus, Play!, DamonPS2, FPse, Reicast, ClassicBoy, DOSBox, fMSX and the *.emu emulators. If an emulator can't open a game file directly, tapping the game opens the emulator itself. Microsoft and Sony apps are no longer treated as emulators.
+
 ## 0.62
 ### Русский
 - **Описание обновления на вашем языке.** В окне «Обновление» теперь показывается только текст на языке лаунчера — русском или английском. Описания выпусков на GitHub пишутся на двух языках.
