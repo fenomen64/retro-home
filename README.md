@@ -49,26 +49,18 @@
 - **Lemuroid** открывает игры только из своей библиотеки. Чтобы запускать игру сразу, создайте в Lemuroid её ярлык (удерживайте игру → «Создать ярлык»), когда Retro Home — главный экран.
 
 Необязательные настройки (**START → Настройки**):
-- **Почта для Википедии.** С ней описания загружаются в десятки раз быстрее: Википедия разрешает 200 запросов в минуту вместо 10.
 - **RetroAchievements.** Логин и ключ Web API с сайта (раздел Settings → Keys) для показа достижений.
 - **Доступ к истории использования** — для точного учёта времени в играх.
 
-## Сборка из исходников
+## Retro Home Pro
 
-Понадобятся JDK 21 и Android SDK (compileSdk 36).
+Всё, что описано выше, бесплатно. По подписке [Retro Home Pro на Patreon](https://www.patreon.com/cw/Retro_Home) включаются:
+- **3D-комната** вместо рядов игр в консольном режиме: полки с консолями, коробки ваших игр, погода и время суток за окном;
+- **подсветка стиков** цветом того, что на экране (на приставках с подсветкой стиков: Retroid Pocket и похожие);
+- **режим игры**: на время игры приставка работает на максимум, фоновые приложения закрываются;
+- **HUD** — панель поверх игр: яркость, громкость, вентилятор, музыка, своя кнопка, счётчик FPS и температуры, 15 видов панели.
 
-```bash
-git clone https://github.com/fenomen64/retro-home.git
-cd retro-home
-./gradlew testDebugUnitTest   # тесты, включая отрисовку экранов (Robolectric)
-./gradlew assembleDebug       # app/build/outputs/apk/debug/app-debug.apk
-```
-
-Снимки экранов из тестов: `./gradlew testDebugUnitTest -Proborazzi.test.record=true`, результат в `app/build/screenshots`.
-
-Чтобы подписывать сборки своим ключом (тогда обновления встают поверх), скопируйте `keystore.properties.example` в `keystore.properties` и укажите свой ключ. Без этого файла сборка подписывается отладочным ключом.
-
-**Стек:** Kotlin, Jetpack Compose, kotlinx.serialization; тесты на Robolectric и Roborazzi.
+Новым подписчикам — 7 дней бесплатно. Вход — в лаунчере: **Настройки → Retro Home Pro → Войти через Patreon** (QR-код для телефона). Пароль вводится только на сайте Patreon. Одна подписка работает на 3 устройствах.
 
 ## Конфиденциальность
 
@@ -77,7 +69,7 @@ cd retro-home
 | Куда | Зачем |
 |---|---|
 | thumbnails.libretro.com | обложки и снимки из игр |
-| wikipedia.org, wikidata.org | описания и факты; если вы указали почту, она передаётся в подписи запросов, как требуют правила Википедии |
+| wikipedia.org, wikidata.org | описания и факты |
 | raw.githubusercontent.com, api.github.com | запасной источник обложек (репозитории libretro-thumbnails), если сайт libretro недоступен |
 | searching.nintendo-europe.com, nintendo.com, assets.nintendo.eu | обложки игр Switch (каталог Nintendo Europe, поиск по Title ID) |
 | www.gametdb.com, art.gametdb.com | сканы коробок игр Switch (список игр раз в месяц, картинки по названию игры) |
@@ -87,6 +79,9 @@ cd retro-home
 | retroachievements.org (dorequest.php) | только если включено «Следить за RetroAchievements»: раз в 5 минут (раз в 15, когда лаунчер закрыт) — работает ли сервер достижений; без аккаунта и личных данных |
 | connectivitycheck.gstatic.com, cloudflare.com | только если включено «Следить за RetroAchievements в игре» и сервер достижений не ответил: проверить, есть ли интернет вообще (запрос без данных) |
 | retroachievements.org, media.retroachievements.org | достижения (только если вы указали аккаунт; ключ уходит только туда) |
+| pro.retrohome-pro.workers.dev, patreon.com | только Retro Home Pro: вход через Patreon и проверка подписки. Лаунчер не видит ваш пароль и почту; сервер хранит только номер участника Patreon, ключ Patreon для продления проверки, срок подписки и до 3 обезличенных номеров устройств |
+| images.launchbox-app.com, store.steampowered.com | Pro, 3D-комната: картинки дисков и картриджей, снимки для оборота коробки |
+| api.open-meteo.com, geocoding-api.open-meteo.com, date.nager.at | Pro, 3D-комната: погода за окном (если указан город) и праздники в календаре |
 
 Всё загруженное хранится на устройстве; дальше лаунчер работает без интернета.
 
@@ -102,7 +97,11 @@ cd retro-home
 
 ## Лицензия
 
-[GNU GPL v3.0](LICENSE): пользуйтесь, изучайте, дорабатывайте и распространяйте; доработки тоже должны оставаться открытыми.
+С версии 1.0 Retro Home — закрытая программа: APK из раздела [Releases](../../releases) можно бесплатно скачивать и устанавливать, исходный код не публикуется. Подробно — в [LICENSE](LICENSE).
+
+Версии до 0.63 включительно вышли под **GNU GPL v3.0**: их исходный код остаётся в истории этого репозитория (метки `v0.63` и раньше) и доступен на условиях GPL.
+
+Сторонние библиотеки, шрифты и звуки и их лицензии — в лаунчере: **Настройки → Данные → Лицензии**.
 
 ---
 
@@ -122,11 +121,13 @@ Built for the Retroid Pocket G2, but it works on any device with Android 10+: ot
 ### Install
 Download the APK from [Releases](../../releases), set Retro Home as the default home app (or keep your launcher and open Retro Home from the app drawer: it runs as a regular app in console mode), then open **START → ROMs folder** and pick your games folder. PS Vita games need their title ID (ES-DE `.psvita` stubs or `[PCSE00120]` in the file name); Lemuroid launches a game directly once you create its shortcut in Lemuroid while Retro Home is the home screen.
 
-### Build
-JDK 21 and the Android SDK (compileSdk 36): `./gradlew testDebugUnitTest assembleDebug`. To sign with your own key, copy `keystore.properties.example` to `keystore.properties`.
+### Retro Home Pro
+Everything above is free. A [Retro Home Pro subscription on Patreon](https://www.patreon.com/cw/Retro_Home) adds the **3D game room** for console mode, **stick lights** that follow the screen colours (Retroid Pocket and similar), **game mode** (full performance while you play) and the **HUD** overlay (brightness, volume, fan, music, your own button, FPS counter and temperatures, 15 looks). New members get 7 days free. Sign in inside the launcher: **Settings → Retro Home Pro → Sign in with Patreon** (QR code for your phone). One membership works on 3 devices.
 
 ### Privacy
-No analytics or tracking. The only network requests go to libretro thumbnails (with the libretro-thumbnails GitHub repos as a fallback), Wikipedia/Wikidata, the Nintendo Europe catalog, GameTDB, tinfoil.media and api.nlib.cc (Switch) and RetroAchievements (only if you add your account).
+No analytics or tracking. The only network requests go to libretro thumbnails (with the libretro-thumbnails GitHub repos as a fallback), Wikipedia/Wikidata, the Nintendo Europe catalog, GameTDB, tinfoil.media and api.nlib.cc (Switch) and RetroAchievements (only if you add your account). Retro Home Pro also talks to its subscription server (pro.retrohome-pro.workers.dev) and Patreon for sign-in, and the 3D room loads disc images (LaunchBox), Steam screenshots, weather (Open-Meteo) and holidays (date.nager.at).
 
 ### License
-[GNU GPL v3.0](LICENSE).
+Since 1.0 Retro Home is closed-source: you may download and install the APKs from [Releases](../../releases) free of charge; the source code is not published. See [LICENSE](LICENSE).
+Versions up to 0.63 were released under **GNU GPL v3.0**; their source stays in this repository's history (tags `v0.63` and earlier) under the GPL.
+Third-party libraries, fonts and sounds and their licenses: **Settings → Data → Licenses** in the app.
