@@ -128,6 +128,18 @@ object Thumbnails {
         GameSystem.ARCADE to "FBNeo - Arcade Games",
         GameSystem.PCE to "NEC - PC Engine - TurboGrafx 16",
         GameSystem.SCUMMVM to "ScummVM",
+        GameSystem.XBOX to "Microsoft - Xbox",
+        GameSystem.XBOX360 to "Microsoft - Xbox 360",
+        GameSystem.SEGACD to "Sega - Mega-CD - Sega CD",
+        GameSystem.S32X to "Sega - 32X",
+        GameSystem.VB to "Nintendo - Virtual Boy",
+        GameSystem.A2600 to "Atari - 2600",
+        GameSystem.A7800 to "Atari - 7800",
+        GameSystem.LYNX to "Atari - Lynx",
+        GameSystem.NGP to "SNK - Neo Geo Pocket Color",
+        GameSystem.WS to "Bandai - WonderSwan Color",
+        GameSystem.MSX to "Microsoft - MSX",
+        GameSystem.DOS to "DOS",
     )
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
@@ -261,6 +273,8 @@ object Thumbnails {
         "nds" to GameSystem.NDS, "3ds" to GameSystem.N3DS, "ps1" to GameSystem.PS1, "psx" to GameSystem.PS1,
         "ps2" to GameSystem.PS2, "ps3" to GameSystem.PS3, "psp" to GameSystem.PSP, "genesis" to GameSystem.MD,
         "megadrive" to GameSystem.MD, "sms" to GameSystem.SMS, "saturn" to GameSystem.SATURN, "dreamcast" to GameSystem.DC,
+        "xbox" to GameSystem.XBOX, "xbox 360" to GameSystem.XBOX360, "x360" to GameSystem.XBOX360,
+        "ps4" to GameSystem.PS4, "ps5" to GameSystem.PS5, "sega cd" to GameSystem.SEGACD, "32x" to GameSystem.S32X,
     )
 
     /** Метка другой консоли в имени файла: «Zelda (N64).iso» в папке GameCube — игра N64 (порт или перевод). */
@@ -1038,6 +1052,21 @@ object Platforms {
         GameSystem.DC to "(Sega )?Dreamcast",
         GameSystem.PCE to "(PC Engine|TurboGrafx-16)",
         GameSystem.ARCADE to "(arcade.*|.*arcade (system board|game|video game).*)",
+        GameSystem.PS4 to "PlayStation 4",
+        GameSystem.PS5 to "PlayStation 5",
+        GameSystem.SWITCH2 to "Nintendo Switch 2",
+        GameSystem.XBOX to "Xbox( \\(console\\))?",
+        GameSystem.XBOX360 to "Xbox 360",
+        GameSystem.SEGACD to "(Sega CD|Mega-CD|Mega CD)",
+        GameSystem.S32X to "(Sega )?32X",
+        GameSystem.VB to "Virtual Boy",
+        GameSystem.A2600 to "Atari 2600",
+        GameSystem.A7800 to "Atari 7800",
+        GameSystem.LYNX to "(Atari )?Lynx",
+        GameSystem.NGP to "Neo Geo Pocket( Color)?",
+        GameSystem.WS to "WonderSwan( Color)?",
+        GameSystem.MSX to "MSX2?",
+        GameSystem.DOS to "(MS-)?DOS",
     ).mapValues { Regex("^(${it.value})$", RegexOption.IGNORE_CASE) }
 
     /** Упоминания консолей в тексте статьи (на любом языке пишут по-английски). */
@@ -1065,6 +1094,21 @@ object Platforms {
         GameSystem.SATURN to "Saturn",
         GameSystem.DC to "Dreamcast",
         GameSystem.PCE to "PC Engine|TurboGrafx",
+        GameSystem.PS4 to "PlayStation 4|\\bPS4\\b",
+        GameSystem.PS5 to "PlayStation 5|\\bPS5\\b",
+        GameSystem.SWITCH2 to "Switch 2",
+        GameSystem.XBOX to "\\bXbox\\b(?! (360|One|Series))",
+        GameSystem.XBOX360 to "Xbox 360",
+        GameSystem.SEGACD to "Sega CD|Mega-CD",
+        GameSystem.S32X to "\\b32X\\b",
+        GameSystem.VB to "Virtual Boy",
+        GameSystem.A2600 to "Atari 2600",
+        GameSystem.A7800 to "Atari 7800",
+        GameSystem.LYNX to "Atari Lynx",
+        GameSystem.NGP to "Neo Geo Pocket",
+        GameSystem.WS to "WonderSwan",
+        GameSystem.MSX to "\\bMSX",
+        GameSystem.DOS to "\\bMS-DOS\\b|\\bDOS\\b",
     ).mapValues { Regex(it.value, RegexOption.IGNORE_CASE) }
 
     /** Можно ли вообще проверить платформу (для ПК, JoiPlay, ScummVM — нет). */
@@ -1083,6 +1127,8 @@ object Platforms {
         GameSystem.NDS to setOf("Q170325"), GameSystem.N3DS to setOf("Q203597"), GameSystem.MD to setOf("Q10676"),
         GameSystem.SMS to setOf("Q209868"), GameSystem.GG to setOf("Q751719"), GameSystem.SATURN to setOf("Q200912"),
         GameSystem.DC to setOf("Q184198"),
+        GameSystem.XBOX to setOf("Q132020"), GameSystem.XBOX360 to setOf("Q48263"),
+        GameSystem.PS4 to setOf("Q5014725"), GameSystem.PS5 to setOf("Q63184502"), GameSystem.A2600 to setOf("Q206261"),
     )
 
     /**
