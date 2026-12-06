@@ -121,9 +121,11 @@ object Palette {
 /** Цвет консоли для карточек игр. */
 fun systemColor(s: com.retrohome.launcher.data.GameSystem): Color = when (s) {
     com.retrohome.launcher.data.GameSystem.PS1, com.retrohome.launcher.data.GameSystem.PS2,
-    com.retrohome.launcher.data.GameSystem.PS3 -> Color(0xFF2F5BB7)
+    com.retrohome.launcher.data.GameSystem.PS3, com.retrohome.launcher.data.GameSystem.PS4,
+    com.retrohome.launcher.data.GameSystem.PS5 -> Color(0xFF2F5BB7)
+    com.retrohome.launcher.data.GameSystem.XBOX, com.retrohome.launcher.data.GameSystem.XBOX360 -> Color(0xFF2E7D32)
     com.retrohome.launcher.data.GameSystem.PSP, com.retrohome.launcher.data.GameSystem.VITA -> Color(0xFF3B4A6B)
-    com.retrohome.launcher.data.GameSystem.SWITCH -> Color(0xFFD7263D)
+    com.retrohome.launcher.data.GameSystem.SWITCH, com.retrohome.launcher.data.GameSystem.SWITCH2 -> Color(0xFFD7263D)
     com.retrohome.launcher.data.GameSystem.N3DS, com.retrohome.launcher.data.GameSystem.NDS -> Color(0xFF8E44AD)
     com.retrohome.launcher.data.GameSystem.GB, com.retrohome.launcher.data.GameSystem.GBC -> Color(0xFF6A8E3A)
     com.retrohome.launcher.data.GameSystem.GBA -> Color(0xFF5B3FA8)
@@ -410,7 +412,7 @@ fun glyphStyleFor(system: GameSystem?): GlyphStyle? {
     val light = Color(0xFFEDEEF2)
     return when (system) {
         null -> null
-        GameSystem.PS1, GameSystem.PS2, GameSystem.PS3, GameSystem.PSP, GameSystem.VITA -> GlyphStyle(
+        GameSystem.PS1, GameSystem.PS2, GameSystem.PS3, GameSystem.PS4, GameSystem.PS5, GameSystem.PSP, GameSystem.VITA -> GlyphStyle(
             mapOf(
                 "A" to GlyphLook(GlyphShape.CROSS, light, Color(0xFF5C7FD6)),
                 "B" to GlyphLook(GlyphShape.CIRCLE, light, Color(0xFFE5484D)),
@@ -435,7 +437,9 @@ fun glyphStyleFor(system: GameSystem?): GlyphStyle? {
         // NES: красные A и B, серые X и Y
         GameSystem.NES -> letters(Color(0xFFC8102E), Color(0xFFC8102E), Color(0xFFA7A9AC), Color(0xFFA7A9AC), fgX = ink, fgY = ink)
         // Switch: неоновые Joy-Con — красный и синий
-        GameSystem.SWITCH -> letters(Color(0xFFFF4554), Color(0xFFFF4554), Color(0xFF00B8E6), Color(0xFF00B8E6))
+        // Xbox: зелёная A, красная B, синяя X, жёлтая Y
+        GameSystem.XBOX, GameSystem.XBOX360 -> letters(green, red, blue, yellow, fgY = ink)
+        GameSystem.SWITCH, GameSystem.SWITCH2 -> letters(Color(0xFFFF4554), Color(0xFFFF4554), Color(0xFF00B8E6), Color(0xFF00B8E6))
         // Wii / Wii U: белые кнопки с фирменным голубым
         GameSystem.WII, GameSystem.WIIU -> letters(Color.White, Color.White, Color.White, Color.White,
             fgA = Color(0xFF009AC7), fgB = Color(0xFF009AC7), fgX = Color(0xFF009AC7), fgY = Color(0xFF009AC7))
