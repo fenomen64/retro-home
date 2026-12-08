@@ -64,7 +64,7 @@
 
 ## Конфиденциальность
 
-Лаунчер не собирает никакой статистики и не отправляет данные о вас. Сетевые запросы идут только туда, откуда берутся обложки, описания и достижения, и на GitHub за обновлениями:
+Лаунчер не отправляет данные о вас. Единственная статистика — анонимная: раз в неделю и после обновления лаунчер сообщает автору фирму и модель устройства, число экранов и их размеры, версии Android и лаунчера, язык и есть ли Pro. Без имени, почты, списка игр и номера устройства (вместо него — случайная метка, созданная при установке). Выключается: Настройки → Данные и сеть → «Анонимная статистика». Остальные запросы идут только туда, откуда берутся обложки, описания и достижения, и на GitHub за обновлениями:
 
 | Куда | Зачем |
 |---|---|
@@ -79,6 +79,7 @@
 | retroachievements.org (dorequest.php) | только если включено «Следить за RetroAchievements»: раз в 5 минут (раз в 15, когда лаунчер закрыт) — работает ли сервер достижений; без аккаунта и личных данных |
 | connectivitycheck.gstatic.com, cloudflare.com | только если включено «Следить за RetroAchievements в игре» и сервер достижений не ответил: проверить, есть ли интернет вообще (запрос без данных) |
 | retroachievements.org, media.retroachievements.org | достижения (только если вы указали аккаунт; ключ уходит только туда) |
+| pro.retrohome-pro.workers.dev (/api/ping) | анонимная статистика устройств (см. выше), раз в неделю; можно выключить |
 | pro.retrohome-pro.workers.dev, patreon.com | только Retro Home Pro: вход через Patreon и проверка подписки. Лаунчер не видит ваш пароль и почту; сервер хранит только номер участника Patreon, ключ Patreon для продления проверки, срок подписки и до 3 обезличенных номеров устройств |
 | images.launchbox-app.com, store.steampowered.com | Pro, 3D-комната: картинки дисков и картриджей, снимки для оборота коробки |
 | api.open-meteo.com, geocoding-api.open-meteo.com, date.nager.at | Pro, 3D-комната: погода за окном (если указан город) и праздники в календаре |
@@ -125,7 +126,7 @@ Download the APK from [Releases](../../releases), set Retro Home as the default 
 Everything above is free. A [Retro Home Pro subscription on Patreon](https://www.patreon.com/cw/Retro_Home) adds the **3D game room** for console mode, **stick lights** that follow the screen colours (Retroid Pocket and similar), **game mode** (full performance while you play) and the **HUD** overlay (brightness, volume, fan, music, your own button, FPS counter and temperatures, 15 looks). New members get 7 days free. Sign in inside the launcher: **Settings → Retro Home Pro → Sign in with Patreon** (QR code for your phone). One membership works on 3 devices.
 
 ### Privacy
-No analytics or tracking. The only network requests go to libretro thumbnails (with the libretro-thumbnails GitHub repos as a fallback), Wikipedia/Wikidata, the Nintendo Europe catalog, GameTDB, tinfoil.media and api.nlib.cc (Switch) and RetroAchievements (only if you add your account). Retro Home Pro also talks to its subscription server (pro.retrohome-pro.workers.dev) and Patreon for sign-in, and the 3D room loads disc images (LaunchBox), Steam screenshots, weather (Open-Meteo) and holidays (date.nager.at).
+No tracking. The only statistics are anonymous: once a week and after an update the launcher sends the device brand and model, number and size of screens, Android and launcher versions, language and whether Pro is on — no name, email, games or device ID (a random install tag instead); turn it off in Settings → Data → Anonymous statistics. Other network requests go to libretro thumbnails (with the libretro-thumbnails GitHub repos as a fallback), Wikipedia/Wikidata, the Nintendo Europe catalog, GameTDB, tinfoil.media and api.nlib.cc (Switch) and RetroAchievements (only if you add your account). Retro Home Pro also talks to its subscription server (pro.retrohome-pro.workers.dev) and Patreon for sign-in, and the 3D room loads disc images (LaunchBox), Steam screenshots, weather (Open-Meteo) and holidays (date.nager.at).
 
 ### License
 Since 1.0 Retro Home is closed-source: you may download and install the APKs from [Releases](../../releases) free of charge; the source code is not published. See [LICENSE](LICENSE).
