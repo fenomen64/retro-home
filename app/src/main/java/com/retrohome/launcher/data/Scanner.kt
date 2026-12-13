@@ -48,9 +48,17 @@ object Scanner {
         val games = ArrayList<Game>()
         val folders = ArrayList<FolderInfo>()
         for (dir in src.children(root).filter { it.isDir && !it.name.startsWith(".") }.sortedBy { it.name.lowercase() }) {
-            // Название папки не узнали («Sega», «Мои игры») — смотрим, какие в ней файлы
-            val detected = FolderNames.systemFor(dir.name) ?: if (dir.name in overrides) null
-                else GameFiles.systemByFiles(src.children(dir).filter { !it.isDir }.map { it.name })
+            val byName = FolderNames.systemFor(dir.name)
+            if (byName == null && dir.name !in overrides) {
+                // Название папки не узнали («Sega», «Мои игры»): в ней могут быть игры разных систем —
+                // каждую узнаём по своему расширению (.md — Mega Drive, .gg — Game Gear, .32x — 32X)
+                val found = scanMixedDir(src, dir)
+                val main = found.groupingBy { it.system }.eachCount().maxByOrNull { it.value }?.key
+                games += found
+                folders += FolderInfo(dir.name, main, main, found.size)
+                continue
+            }
+            val detected = byName
             val system = when (val o = overrides[dir.name]) {
                 null -> detected
                 FOLDER_IGNORE -> null
@@ -65,9 +73,27 @@ object Scanner {
         return ScanResult(games.sortedBy { it.title.lowercase() }, folders, now)
     }
 
-    private fun scanSystemDir(src: FileSource, dir: FileSource.Node, system: GameSystem, folder: String, depth: Int): List<Game> {
+    /** Системы, чьи файлы (с расширением только этой системы) лежат в папке и её подпапках. */
+    private fun systemsIn(src: FileSource, dir: FileSource.Node, depth: Int): Set<GameSystem> {
         val kids = src.children(dir)
-        val files = kids.filter { !it.isDir && GameFiles.accepts(system, it.name) }
+        val here = kids.filter { !it.isDir }.mapNotNullTo(HashSet()) { GameFiles.systemOfFile(it.name) }
+        if (depth < MAX_DEPTH) for (sub in kids.filter { it.isDir && !it.name.startsWith(".") && it.name.lowercase() !in GameFiles.ignoredDirs }) {
+            here += systemsIn(src, sub, depth + 1)
+        }
+        return here
+    }
+
+    /** Папка с играми разных систем: берём только файлы, система которых однозначна по расширению. */
+    private fun scanMixedDir(src: FileSource, dir: FileSource.Node): List<Game> =
+        systemsIn(src, dir, 0).sortedBy { it.name }.flatMap { scanSystemDir(src, dir, it, dir.name, 0, strict = true) }
+
+    private fun scanSystemDir(
+        src: FileSource, dir: FileSource.Node, system: GameSystem, folder: String, depth: Int, strict: Boolean = false,
+    ): List<Game> {
+        val kids = src.children(dir)
+        val files = kids.filter {
+            !it.isDir && GameFiles.accepts(system, it.name) && (!strict || GameFiles.systemOfFile(it.name) == system)
+        }
         // Файлы, которые являются частью другой игры: дорожки .cue и диски из .m3u
         val hidden = HashSet<String>()
         for (f in files) {
@@ -104,7 +130,7 @@ object Scanner {
         }
         if (depth < MAX_DEPTH) {
             for (sub in kids.filter { it.isDir && !it.name.startsWith(".") && it.name.lowercase() !in GameFiles.ignoredDirs }) {
-                result += scanSystemDir(src, sub, system, folder, depth + 1)
+                result += scanSystemDir(src, sub, system, folder, depth + 1, strict)
             }
         }
         return result

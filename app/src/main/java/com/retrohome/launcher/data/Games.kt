@@ -167,18 +167,20 @@ object GameFiles {
         return lower.substringAfterLast('.', "")
     }
 
-    /** Расширения, которые бывают только у одной системы (.md, .gen, .gba…) — по ним узнаём папку с любым названием. */
+    /** Расширения, которые бывают только у одной системы (.md, .gen, .gba…) — по ним узнаём игры в папке с любым названием. */
     private val uniqueExt: Map<String, GameSystem> by lazy {
         extensions.flatMap { (sys, exts) -> exts.map { it to sys } }
             .groupBy({ it.first }, { it.second })
             .filterValues { it.distinct().size == 1 }
-            .mapValues { it.value.first() } - retroArchive
+            .mapValues { it.value.first() } - retroArchive - notGameOnly
     }
 
-    /** Система по файлам в папке, если название папки не узнали; null — непонятно. */
-    fun systemByFiles(fileNames: List<String>): GameSystem? =
-        fileNames.filter { !it.startsWith(".") }.mapNotNull { uniqueExt[extension(it)] }
-            .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
+    /** Расширения, которые часто бывают и не у игр (.bat, .exe, .app, .rom…) — по ним систему не угадываем. */
+    private val notGameOnly = setOf("app", "o", "bat", "com", "exe", "rom", "dsk", "cas", "elf", "img", "iso", "bin")
+
+    /** Система файла по расширению, если оно бывает только у одной системы (.md — Mega Drive, .gg — Game Gear). */
+    fun systemOfFile(fileName: String): GameSystem? =
+        if (fileName.startsWith(".")) null else uniqueExt[extension(fileName)]
 
     fun accepts(system: GameSystem, fileName: String): Boolean {
         if (fileName.startsWith(".")) return false
