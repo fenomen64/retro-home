@@ -230,10 +230,10 @@ class AchievementsFlowTest {
         assertEquals(2, r.state.value.summary("e")!!.total)
 
         // Повторная синхронизация не грузит списки консолей заново (хранятся неделю)
-        val before = calls.count { "API_GetGameList" in it }
+        val before = synchronized(calls) { calls.toList() }.count { "API_GetGameList" in it }
         r.sync(listOf(emerald, ff7), titlesFor = { listOf(it.title) }, force = true)
-        waitFor { calls.count { "API_GetUserCompletionProgress" in it } >= 2 }
-        assertEquals(before, calls.count { "API_GetGameList" in it })
+        waitFor { synchronized(calls) { calls.toList() }.count { "API_GetUserCompletionProgress" in it } >= 2 }
+        assertEquals(before, synchronized(calls) { calls.toList() }.count { "API_GetGameList" in it })
     }
 
     @Test fun wrongKeyIsReported() {
