@@ -219,7 +219,7 @@ class AchievementsFlowTest {
         assertEquals(80, st.summary("e")!!.total)
         assertNull(st.summary("u"))
         // Ключ только в запросах к retroachievements.org
-        assertTrue(calls.all { it.startsWith("https://retroachievements.org/API/") && "y=KEY123" in it })
+        assertTrue(synchronized(calls) { calls.toList() }.all { it.startsWith("https://retroachievements.org/API/") && "y=KEY123" in it })
 
         // Открыли достижения Emerald — полный список
         r.loadDetail(515)
