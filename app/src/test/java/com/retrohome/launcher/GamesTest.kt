@@ -113,21 +113,23 @@ class ScannerTest {
         assertEquals(GameSystem.NGP, FolderNames.systemFor("SNK - Neo Geo Pocket Color"))
     }
 
-    /** Папка «Sega» с играми разных приставок: каждая игра — в свою систему по расширению. */
+    /** Папка «Sega» с играми разных приставок: каждая игра — в свою систему по расширению, неоднозначные — к главной. */
     @Test fun unknownFolderDetectedByFiles() {
         file("ROMs/Sega/Sonic the Hedgehog (USA, Europe).md")
         file("ROMs/Sega/Streets of Rage 2 (USA).md")
         file("ROMs/Sega/Sonic Chaos (Europe).gg")
         file("ROMs/Sega/Alex Kidd in Miracle World (USA, Europe).sms")
         file("ROMs/Sega/32X/Knuckles' Chaotix (Japan, USA).32x")
+        file("ROMs/Sega/Golden Axe (World).bin")
         file("ROMs/Sega/readme.txt")
         file("ROMs/Stuff/x.bin")
         val r = Scanner.scan(JavaFileSource(File(tmp.root, "ROMs")), overrides = emptyMap(), now = 1)
         val sega = r.folders.first { it.name == "Sega" }
         assertEquals(GameSystem.MD, sega.detected)
-        assertEquals(5, sega.gameCount)
+        assertEquals(6, sega.gameCount)
         val bySystem = r.games.filter { it.folder == "Sega" }.groupBy({ it.system }, { it.title })
-        assertEquals(listOf("Sonic the Hedgehog", "Streets of Rage 2"), bySystem[GameSystem.MD])
+        // .bin бывает у разных приставок — отдаём той, которой в папке больше всего (Mega Drive)
+        assertEquals(listOf("Golden Axe", "Sonic the Hedgehog", "Streets of Rage 2"), bySystem[GameSystem.MD]!!.sorted())
         assertEquals(listOf("Sonic Chaos"), bySystem[GameSystem.GG])
         assertEquals(listOf("Alex Kidd in Miracle World"), bySystem[GameSystem.SMS])
         assertEquals(listOf("Knuckles' Chaotix"), bySystem[GameSystem.S32X])
