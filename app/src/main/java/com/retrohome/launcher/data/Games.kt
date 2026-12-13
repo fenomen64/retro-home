@@ -59,7 +59,10 @@ object FolderNames {
         GameSystem.XBOX360 to listOf("xbox360", "x360", "microsoftxbox360"),
         GameSystem.PSP to listOf("psp", "playstationportable"),
         GameSystem.VITA to listOf("psvita", "vita", "psv"),
-        GameSystem.MD to listOf("megadrive", "genesis", "md", "segagenesis", "segamegadrive", "gen"),
+        GameSystem.MD to listOf(
+            "megadrive", "genesis", "md", "segagenesis", "segamegadrive", "gen", "segamd", "mdgen",
+            "megadrivegenesis", "genesismegadrive", "megadrivejp", "genesiswide", "megadriveplus",
+        ),
         GameSystem.SMS to listOf("mastersystem", "sms", "segamastersystem"),
         GameSystem.GG to listOf("gamegear", "gg", "segagamegear"),
         GameSystem.SATURN to listOf("saturn", "segasaturn", "ss"),
@@ -85,7 +88,18 @@ object FolderNames {
 
     fun normalize(name: String) = name.lowercase().filter { it.isLetterOrDigit() }
 
-    fun systemFor(folderName: String): GameSystem? = byAlias[normalize(folderName)]
+    /**
+     * Длинные имена ищем и внутри названия папки: «Sega - Mega Drive - Genesis», «Игры Mega Drive».
+     * Если подходит несколько, берём то, что ближе к концу, затем самое длинное («Nintendo - Game Boy Advance» — GBA).
+     */
+    private val longAliases = byAlias.keys.filter { it.length >= 6 }
+
+    fun systemFor(folderName: String): GameSystem? {
+        val n = normalize(folderName)
+        byAlias[n]?.let { return it }
+        return longAliases.mapNotNull { a -> n.lastIndexOf(a).takeIf { it >= 0 }?.let { a to it + a.length } }
+            .maxWithOrNull(compareBy({ it.second }, { it.first.length }))?.let { byAlias[it.first] }
+    }
 }
 
 /** Какие файлы считаются играми для системы. */
@@ -152,6 +166,19 @@ object GameFiles {
         if (lower.endsWith(".nkit.iso")) return "nkit.iso"
         return lower.substringAfterLast('.', "")
     }
+
+    /** Расширения, которые бывают только у одной системы (.md, .gen, .gba…) — по ним узнаём папку с любым названием. */
+    private val uniqueExt: Map<String, GameSystem> by lazy {
+        extensions.flatMap { (sys, exts) -> exts.map { it to sys } }
+            .groupBy({ it.first }, { it.second })
+            .filterValues { it.distinct().size == 1 }
+            .mapValues { it.value.first() } - retroArchive
+    }
+
+    /** Система по файлам в папке, если название папки не узнали; null — непонятно. */
+    fun systemByFiles(fileNames: List<String>): GameSystem? =
+        fileNames.filter { !it.startsWith(".") }.mapNotNull { uniqueExt[extension(it)] }
+            .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
 
     fun accepts(system: GameSystem, fileName: String): Boolean {
         if (fileName.startsWith(".")) return false

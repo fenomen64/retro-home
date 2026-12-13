@@ -103,6 +103,26 @@ class ScannerTest {
         assertEquals(GameSystem.GBC, FolderNames.systemFor("Game Boy Color"))
         assertEquals(GameSystem.SWITCH, FolderNames.systemFor("switch"))
         assertNull(FolderNames.systemFor("Downloads"))
+        // Названия из RetroArch/ES-DE и составные
+        assertEquals(GameSystem.MD, FolderNames.systemFor("Sega - Mega Drive - Genesis"))
+        assertEquals(GameSystem.MD, FolderNames.systemFor("Sega MD"))
+        assertEquals(GameSystem.MD, FolderNames.systemFor("megadrivejp"))
+        assertEquals(GameSystem.SEGACD, FolderNames.systemFor("Sega - Mega-CD - Sega CD"))
+        assertEquals(GameSystem.GBA, FolderNames.systemFor("Nintendo - Game Boy Advance"))
+        assertEquals(GameSystem.PS2, FolderNames.systemFor("Sony - PlayStation 2"))
+        assertEquals(GameSystem.NGP, FolderNames.systemFor("SNK - Neo Geo Pocket Color"))
+    }
+
+    /** Папка с непонятным названием, но с файлами .md — это Mega Drive, вкладка появляется. */
+    @Test fun unknownFolderDetectedByFiles() {
+        file("ROMs/Sega/Sonic the Hedgehog (USA, Europe).md")
+        file("ROMs/Sega/Streets of Rage 2 (USA).md")
+        file("ROMs/Sega/readme.txt")
+        file("ROMs/Stuff/x.bin")
+        val r = Scanner.scan(JavaFileSource(File(tmp.root, "ROMs")), overrides = emptyMap(), now = 1)
+        assertEquals(GameSystem.MD, r.folders.first { it.name == "Sega" }.detected)
+        assertEquals(listOf("Sonic the Hedgehog", "Streets of Rage 2"), r.games.filter { it.system == GameSystem.MD }.map { it.title })
+        assertNull(r.folders.first { it.name == "Stuff" }.system)
     }
 
     @Test fun titles() {

@@ -48,7 +48,9 @@ object Scanner {
         val games = ArrayList<Game>()
         val folders = ArrayList<FolderInfo>()
         for (dir in src.children(root).filter { it.isDir && !it.name.startsWith(".") }.sortedBy { it.name.lowercase() }) {
-            val detected = FolderNames.systemFor(dir.name)
+            // Название папки не узнали («Sega», «Мои игры») — смотрим, какие в ней файлы
+            val detected = FolderNames.systemFor(dir.name) ?: if (dir.name in overrides) null
+                else GameFiles.systemByFiles(src.children(dir).filter { !it.isDir }.map { it.name })
             val system = when (val o = overrides[dir.name]) {
                 null -> detected
                 FOLDER_IGNORE -> null
