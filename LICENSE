@@ -19,7 +19,7 @@ ENGLISH
    the third-party components the App includes.
 
 4. Third-party components (libraries, fonts, sounds) included in the App remain under their
-   own licenses. The full list and license texts are in the App: Settings → Data → Licenses.
+   own licenses. The full list and license texts are in the App: Settings → Data and network → Licenses.
    In particular, the LGPL-3.0 library spake2-java is included as a separate, replaceable
    component, and you may reverse-engineer the App to the extent needed to debug a modified
    version of that library.
@@ -50,7 +50,7 @@ ENGLISH
    входящих в Приложение.
 
 4. Сторонние компоненты (библиотеки, шрифты, звуки) в Приложении остаются под своими
-   лицензиями. Полный список и тексты лицензий — в Приложении: Настройки → Данные → Лицензии.
+   лицензиями. Полный список и тексты лицензий — в Приложении: Настройки → Данные и сеть → Лицензии.
    В частности, библиотека spake2-java (LGPL-3.0) входит отдельной заменяемой частью, и
    исследовать Приложение в той мере, в какой это нужно для отладки изменённой версии этой
    библиотеки, разрешено.
