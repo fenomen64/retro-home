@@ -6,8 +6,8 @@
 **Retro Home превращает Android-приставку в консоль и телефон сразу.** Держите её горизонтально, и перед вами игры с обложками. Повернули вертикально, и это обычный домашний экран с приложениями, папками и виджетами.
 
 <p align="center">
-  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.23/RetroHome-1.0.23.apk"><img src="docs/page/download-ru.webp" width="380" alt="Скачать Retro Home"></a><br>
-  Версия <!-- version -->1.0.23<!-- /version -->, около 70 МБ. Бесплатно и без рекламы.<br>
+  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.24/RetroHome-1.0.24.apk"><img src="docs/page/download-ru.webp" width="380" alt="Скачать Retro Home"></a><br>
+  Версия <!-- version -->1.0.24<!-- /version -->, около 77 МБ. Бесплатно и без рекламы.<br>
   <a href="https://github.com/fenomen64/retro-home/releases">Все версии и что в них нового</a>
 </p>
 
@@ -21,6 +21,7 @@
 
 - **Игры находит сам.** Один раз показываете папку, и лаунчер раскладывает игры по консолям: их больше 30, от NES до PlayStation 3. Обложки, описания, жанр и год он загружает из интернета и хранит на устройстве.
 - **Запускает одной кнопкой** в нужном эмуляторе. Лаунчер знает больше 70 эмуляторов, а незнакомые пробует подключить сам. [Полный список](#куда-класть-игры).
+- **Не только эмуляторы.** Игры для ПК из GameNative, DroidDeck и Winlator и игры консолей, перенесённые на Android, стоят рядом с остальными, каждая у своей консоли. [Как их добавить](#игры-для-пк).
 - **Страница игры:** описание, сколько вы наиграли, выбор диска, достижения [RetroAchievements](https://retroachievements.org).
 - **Порядок в играх:** поиск, избранное, сортировка. Лишние игры и целые консоли можно скрыть.
 - **Кнопки подписаны как на вашей приставке:** Xbox, PlayStation или Nintendo. Пальцем тоже можно управлять.
@@ -61,6 +62,10 @@
 
 Вместо рядов игр комната с полками. На них консоли и коробки ваших игр: коробку можно достать, повертеть, открыть и вставить диск в приставку у телевизора. За окном погода вашего города и настоящее время суток.
 
+Обложка занимает всю коробку, а сзади вы выбираете, что видеть: настоящий оборот, как в магазине, узор из логотипа игры или картинку из неё. С узором и картинкой там же описание и снимки. Если настоящего оборота у игры не нашлось, его заменит узор или картинка, тоже на ваш выбор. Вид для всех игр задаётся в **Настройки → Retro Home Pro → 3D-комната → Оборот коробок**, а у отдельной игры его меняют ◀▶ на перевёрнутой коробке.
+
+Пока игра запускается, на экране идёт заставка консоли. Вместо неё можно поставить свою: картинку, GIF или видео со звуком до 30 секунд, для каждой консоли отдельно. Тихий ролик можно сделать громче, длинный ускорить, сам файл при этом не меняется. Выбирают заставку в **Настройки → Retro Home Pro → 3D-комната → Свои заставки** или прямо в комнате: подойдите к телевизору или компьютеру, кнопка Y открывает список всех консолей. Файл копируется в лаунчер и остаётся на вашем устройстве.
+
 <p align="center"><img src="docs/page/window.webp" alt="Вид из окна комнаты: снег днём, вечер, ночь"></p>
 
 ### Панель поверх игры
@@ -100,7 +105,7 @@
 
 ## Установка
 
-1. Скачайте на приставку [RetroHome-1.0.23.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.23/RetroHome-1.0.23.apk) и откройте файл.
+1. Скачайте на приставку [RetroHome-1.0.24.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.24/RetroHome-1.0.24.apk) и откройте файл.
 2. Android спросит, можно ли устанавливать приложения из браузера: разрешите. Retro Home нет в Google Play, поэтому Play Защита может предупредить, что не знает это приложение. [Как проверить, что файл настоящий](#частые-вопросы).
 3. Откройте Retro Home и пройдите мастер настройки.
 
@@ -138,7 +143,7 @@ ROMs
 | **GameCube** | `gc` `gamecube` `ngc` | `iso` `gcm` `gcz` `rvz` `ciso` `dol` `m3u` | Dolphin, EmuCoreD, RetroArch, Omnidroid |
 | **Wii** | `wii` `nintendowii` | `iso` `wbfs` `rvz` `gcz` `wad` `ciso` `wia` | Dolphin, EmuCoreD, RetroArch, Omnidroid |
 | **Wii U** | `wiiu` `nintendowiiu` | `wua` `wud` `wux` `rpx` | Cemu |
-| **Nintendo Switch** | `switch` `ns` `nsw` | `nsp` `xci` `nsz` `xcz` `nca` `nro` | Eden / Yuzu, Sudachi, Citron, Lemon, Kenji-NX, Skyline / Strato, Suyu, Peanuts Native |
+| **Nintendo Switch** | `switch` `ns` `nsw` | `nsp` `xci` `nsz` `xcz` `nca` `nro` `nutshell` `nup` | Eden / Yuzu, Sudachi, Citron, Lemon, Kenji-NX, Skyline / Strato, Suyu, Peanuts Native |
 | **Virtual Boy** | `virtualboy` `vb` `nintendovirtualboy` | `vb` `vboy` `zip` `7z` | Virtual Virtual Boy, RetroArch |
 | **Game Boy** | `gb` `gameboy` `nintendogameboy` | `gb` `zip` `7z` | Pizza Boy GBC, My OldBoy!, GBC.emu, EmuCoreD, SkyEmu, Linkboy, RetroArch, Lemuroid, Omnidroid |
 | **Game Boy Color** | `gbc` `gameboycolor` `gameboycolour` | `gbc` `gb` `zip` `7z` | Pizza Boy GBC, My OldBoy!, GBC.emu, EmuCoreD, SkyEmu, Linkboy, RetroArch, Lemuroid, Omnidroid |
@@ -168,6 +173,7 @@ ROMs
 | **WonderSwan** | `wonderswan` `wonderswancolor` `ws` | `ws` `wsc` `pc2` `zip` `7z` | Swan.emu, RetroArch, Lemuroid, Omnidroid |
 | **MSX** | `msx` `msx1` `msx2` | `rom` `mx1` `mx2` `dsk` `cas` `zip` `7z` | MSX.emu, RetroArch |
 | **Игры для DOS** | `dos` `msdos` `dosbox` | `exe` `com` `bat` `dosz` `zip` `7z` | RetroArch, Lemuroid, Omnidroid |
+| **Игры для ПК** | `pc` `windows` `win` | `steam` `epic` `gog` `amazon` `pcgame` `xbox` `ubisoft` `ea` `rockstar` `battlenet` `itch` `gamejolt` `desktop` | GameNative, DroidDeck, GameHub Lite, Winlator, WinNative |
 
 <!-- /consoles -->
 
@@ -179,11 +185,28 @@ ROMs
 
 **Lemuroid** открывает игры только из своей библиотеки. Чтобы запускать игру сразу, сделайте Retro Home главным экраном и создайте ярлык игры в Lemuroid: удерживайте её и выберите «Создать ярлык».
 
+### Игры для ПК
+
+GameNative, DroidDeck и Winlator хранят игры внутри себя, но умеют записывать для лаунчеров ярлыки: маленькие файлы, по одному на игру. Сделайте в общей папке папку `pc`, а в ней отдельную для каждой программы:
+
+- **GameNative:** Настройки → Интерфейс → Синхронизация frontend (Frontend Sync), выберите `pc/GameNative` для каждого магазина.
+- **DroidDeck:** кнопка синхронизации на странице Games, папка `pc/DroidDeck`.
+- **Winlator и WinNative:** в меню ярлыка игры выберите Export for Frontend и положите файл `.desktop` в `pc/Winlator`. В некоторых версиях Winlator такого пункта нет.
+- **BannerHub:** в настройках игры выберите Frontend Export → ES-DE и положите файл `.steam` в `pc/BannerHub`.
+
+Потом нажмите в лаунчере **START → Обновить список игр**. Обложки и описания он возьмёт из Steam и Википедии, для игр, которых в Steam нет, из базы LaunchBox, а игру запустит та программа, именем которой названа папка. Не складывайте ярлыки разных программ вместе: номера игр у каждой свои, а GameNative при синхронизации удаляет из своей папки прежние ярлыки.
+
+### Порты и рекомпиляции
+
+Игры консолей, собранные заново для Android, ставятся как обычные приложения. Больше 30 таких игр лаунчер узнаёт сам и ставит к их консоли: Sonic 3 A.I.R. встанет рядом с играми Mega Drive, а OpenMW рядом с играми для ПК. Любую другую поставьте вы: выберите приложение, нажмите **X → На полку консоли…** и укажите консоль. Избранное и время в игре сохранятся. Если приложение называется не так, как игра, нажмите **X → Исправить название**: по названию найдутся обложка, снимки и описание.
+
+Игры Switch из **Peanuts Native** тоже появятся сами: в его настройках откройте Library → Add folder → Frontend и выберите папку `switch`.
+
 ## Управление
 
 | Кнопка | В списке игр | В 3D-комнате |
 |---|---|---|
-| **Стрелки или стик** | выбрать игру | выбрать полку или коробку |
+| **Стрелки или стик** | выбрать игру | выбрать полку или коробку, сменить вид её оборота |
 | **A** | открыть | подойти к полке, достать коробку, играть |
 | **B** | назад | назад |
 | **X** | меню игры | перевернуть коробку |
@@ -206,7 +229,7 @@ A и B можно поменять местами: **Настройки → Об
 <details>
 <summary><b>Игра запускается не в том эмуляторе</b></summary>
 
-Выберите игру, нажмите **X** и найдите «Запускать через». Выбор запомнится для всей консоли. То же самое есть в **Настройки → Игры → Эмуляторы для консолей**.
+Выберите игру, нажмите **X** и найдите «Запускать через». Выбор запомнится для всей консоли, а у игр для ПК для всей папки с ярлыками. То же самое есть в **Настройки → Игры → Эмуляторы для консолей**.
 
 </details>
 
@@ -284,7 +307,8 @@ A и B можно поменять местами: **Настройки → Об
 | connectivitycheck.gstatic.com, cloudflare.com | если сервер достижений не ответил: есть ли интернет вообще. Запрос без данных |
 | pro.retrohome-pro.workers.dev | анонимная статистика, страница помощи, вход в Pro и проверка подписки |
 | patreon.com, boosty.to | только Pro: оформление подписки и вход. Лаунчер не видит пароль и почту. Сервер хранит номер участника, ключ для продления проверки, срок подписки и до 3 обезличенных номеров устройств |
-| images.launchbox-app.com, store.steampowered.com | 3D-комната: картинки дисков и картриджей, снимки для оборота коробки |
+| store.steampowered.com, api.steampowered.com, shared.akamai.steamstatic.com | обложки, снимки и описания игр для ПК, снимки для оборота коробки в 3D-комнате. Передаётся только номер или название игры |
+| images.launchbox-app.com | обложки и снимки игр для ПК, которых нет в Steam, а в 3D-комнате картинки дисков и картриджей, обороты коробок, логотипы и арты игр |
 | api.open-meteo.com, geocoding-api.open-meteo.com, date.nager.at | 3D-комната: погода за окном, если указан город, и праздники в календаре |
 
 </details>
@@ -295,7 +319,8 @@ A и B можно поменять местами: **Настройки → Об
 - [Википедия](https://www.wikipedia.org) и [Викиданные](https://www.wikidata.org): тексты описаний (CC BY-SA) и факты (CC0).
 - [RetroAchievements](https://retroachievements.org) и [rcheevos](https://github.com/RetroAchievements/rcheevos): достижения и правила, по которым узнаются файлы игр.
 - [tinfoil.media](https://tinfoil.media) и [GameTDB](https://www.gametdb.com): данные и коробки игр Switch.
-- [LaunchBox Games Database](https://gamesdb.launchbox-app.com): картинки дисков и картриджей для 3D-комнаты.
+- [Steam](https://store.steampowered.com): обложки, снимки и короткие описания игр для ПК.
+- [LaunchBox Games Database](https://gamesdb.launchbox-app.com): обложки и снимки игр для ПК, которых нет в Steam, картинки дисков и картриджей, обороты коробок, логотипы и арты игр для 3D-комнаты.
 - [Open-Meteo](https://open-meteo.com): погода за окном 3D-комнаты (CC BY 4.0).
 
 Названия консолей, эмуляторов и игр принадлежат их владельцам. Retro Home с ними не связан.

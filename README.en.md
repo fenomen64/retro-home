@@ -5,8 +5,8 @@
 **Retro Home turns an Android handheld into a console and a phone in one.** Hold it sideways and your games are there with box art. Turn it upright and it is a normal home screen with apps, folders and widgets.
 
 <p align="center">
-  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.23/RetroHome-1.0.23.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
-  Version <!-- version -->1.0.23<!-- /version -->, about 70 MB. Free, no ads.<br>
+  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.24/RetroHome-1.0.24.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
+  Version <!-- version -->1.0.24<!-- /version -->, about 77 MB. Free, no ads.<br>
   <a href="https://github.com/fenomen64/retro-home/releases">All versions and what's new in them</a>
 </p>
 
@@ -20,6 +20,7 @@ You need Android 10 or newer and a 64-bit processor. The launcher contains no ga
 
 - **Finds games by itself.** Show it your folder once and it sorts the games by console: it knows more than 30, from the NES to the PlayStation 3. Box art, descriptions, genre and year come from the internet and stay on the device.
 - **Starts a game with one button** in the right emulator. It knows more than 70 emulators and tries to connect unfamiliar ones by itself. [Full list](#where-to-put-games).
+- **Not only emulators.** PC games from GameNative, DroidDeck and Winlator and console games ported to Android stand next to the rest, each with its own console. [How to add them](#pc-games).
 - **Game page:** description, your play time, disc selection, [RetroAchievements](https://retroachievements.org) progress.
 - **Keeps things tidy:** search, favorites, sorting. Games you don't need and whole consoles can be hidden.
 - **Button labels match your handheld:** Xbox, PlayStation or Nintendo. Touch works too.
@@ -60,6 +61,10 @@ Everything above is free. Pro adds a 3D room, an in-game panel, stick lights and
 
 A room with shelves instead of rows of games. The shelves hold consoles and boxes of your games: take a box, turn it around, open it and put the disc into the console next to the TV. Outside the window there is the weather in your city and the real time of day.
 
+The box art fills the whole box, and you choose what is on the back: the original back as sold in stores, a pattern of the game's logo or a picture from the game. The pattern and the picture come with a description and screenshots. If a game has no original back, the pattern or the picture replaces it, and that is your choice too. Set it for all games in **Settings → Retro Home Pro → 3D room → Back of the boxes**, or for a single game with ◀▶ on its flipped box.
+
+While a game starts, the screen plays the console's launch screen. You can put your own there instead: a picture, a GIF or a video with sound up to 30 seconds long, separately for each console. You can make a quiet clip louder or speed up a long one, and the file itself doesn't change. Choose your launch screen in **Settings → Retro Home Pro → 3D room → Custom launch screens** or right in the room: walk up to the TV or the computer and press Y to see all consoles at once. The file is copied into the launcher and stays on your device.
+
 <p align="center"><img src="docs/page/window.webp" alt="View from the window of the room: snow in the daytime, evening, night"></p>
 
 ### In-game panel
@@ -99,7 +104,7 @@ Stick lights, the panel and game mode need “Wireless debugging” turned on on
 
 ## Install
 
-1. Download [RetroHome-1.0.23.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.23/RetroHome-1.0.23.apk) to your handheld and open the file.
+1. Download [RetroHome-1.0.24.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.24/RetroHome-1.0.24.apk) to your handheld and open the file.
 2. Android asks whether the browser may install apps: allow it. Retro Home is not on Google Play, so Play Protect may warn you that it doesn't know the app. [How to check that the file is genuine](#questions-and-answers).
 3. Open Retro Home and go through the setup wizard.
 
@@ -137,7 +142,7 @@ Any of the names works for a folder. Your emulator is not on the list? The launc
 | **GameCube** | `gc` `gamecube` `ngc` | `iso` `gcm` `gcz` `rvz` `ciso` `dol` `m3u` | Dolphin, EmuCoreD, RetroArch, Omnidroid |
 | **Wii** | `wii` `nintendowii` | `iso` `wbfs` `rvz` `gcz` `wad` `ciso` `wia` | Dolphin, EmuCoreD, RetroArch, Omnidroid |
 | **Wii U** | `wiiu` `nintendowiiu` | `wua` `wud` `wux` `rpx` | Cemu |
-| **Nintendo Switch** | `switch` `ns` `nsw` | `nsp` `xci` `nsz` `xcz` `nca` `nro` | Eden / Yuzu, Sudachi, Citron, Lemon, Kenji-NX, Skyline / Strato, Suyu, Peanuts Native |
+| **Nintendo Switch** | `switch` `ns` `nsw` | `nsp` `xci` `nsz` `xcz` `nca` `nro` `nutshell` `nup` | Eden / Yuzu, Sudachi, Citron, Lemon, Kenji-NX, Skyline / Strato, Suyu, Peanuts Native |
 | **Virtual Boy** | `virtualboy` `vb` `nintendovirtualboy` | `vb` `vboy` `zip` `7z` | Virtual Virtual Boy, RetroArch |
 | **Game Boy** | `gb` `gameboy` `nintendogameboy` | `gb` `zip` `7z` | Pizza Boy GBC, My OldBoy!, GBC.emu, EmuCoreD, SkyEmu, Linkboy, RetroArch, Lemuroid, Omnidroid |
 | **Game Boy Color** | `gbc` `gameboycolor` `gameboycolour` | `gbc` `gb` `zip` `7z` | Pizza Boy GBC, My OldBoy!, GBC.emu, EmuCoreD, SkyEmu, Linkboy, RetroArch, Lemuroid, Omnidroid |
@@ -167,6 +172,7 @@ Any of the names works for a folder. Your emulator is not on the list? The launc
 | **WonderSwan** | `wonderswan` `wonderswancolor` `ws` | `ws` `wsc` `pc2` `zip` `7z` | Swan.emu, RetroArch, Lemuroid, Omnidroid |
 | **MSX** | `msx` `msx1` `msx2` | `rom` `mx1` `mx2` `dsk` `cas` `zip` `7z` | MSX.emu, RetroArch |
 | **DOS games** | `dos` `msdos` `dosbox` | `exe` `com` `bat` `dosz` `zip` `7z` | RetroArch, Lemuroid, Omnidroid |
+| **PC games** | `pc` `windows` `win` | `steam` `epic` `gog` `amazon` `pcgame` `xbox` `ubisoft` `ea` `rockstar` `battlenet` `itch` `gamejolt` `desktop` | GameNative, DroidDeck, GameHub Lite, Winlator, WinNative |
 
 <!-- /consoles -->
 
@@ -178,11 +184,28 @@ Any of the names works for a folder. Your emulator is not on the list? The launc
 
 **Lemuroid** only opens games from its own library. To start a game directly, make Retro Home your home screen and create a shortcut for the game in Lemuroid: press and hold it and choose “Create shortcut”.
 
+### PC games
+
+GameNative, DroidDeck and Winlator keep games inside themselves, but they can write shortcuts for launchers: small files, one per game. Make a `pc` folder in your games folder, and in it a separate folder for each program:
+
+- **GameNative:** Settings → Interface → Frontend Sync, choose `pc/GameNative` for every store.
+- **DroidDeck:** the sync button on the Games page, folder `pc/DroidDeck`.
+- **Winlator and WinNative:** choose Export for Frontend in the menu of a game shortcut and put the `.desktop` file into `pc/Winlator`. Some versions of Winlator don't have this item.
+- **BannerHub:** choose Frontend Export → ES-DE in the game settings and put the `.steam` file into `pc/BannerHub`.
+
+Then press **START → Refresh game list** in the launcher. It takes box art and descriptions from Steam and Wikipedia, and from the LaunchBox database for games that are not on Steam, and a game is started by the program the folder is named after. Don't mix shortcuts of different programs: each has its own game numbers, and GameNative deletes the old shortcuts from its folder when it syncs.
+
+### Ports and recompiled games
+
+Console games rebuilt for Android are installed as ordinary apps. The launcher recognizes more than 30 of them and puts each with its console: Sonic 3 A.I.R. stands next to Mega Drive games, and OpenMW next to PC games. You can place any other one yourself: select the app, press **X → Move to a console shelf…** and choose the console. Favorites and play time are kept. If the app is not named after the game, press **X → Fix title**: the title is used to find the box art, screenshots and description.
+
+Switch games from **Peanuts Native** appear by themselves too: in its settings open Library → Add folder → Frontend and choose the `switch` folder.
+
 ## Controls
 
 | Button | In the game list | In the 3D room |
 |---|---|---|
-| **D-pad or stick** | choose a game | choose a shelf or a box |
+| **D-pad or stick** | choose a game | choose a shelf or a box, change the back of a box |
 | **A** | open | go to a shelf, take a box, play |
 | **B** | back | back |
 | **X** | game menu | turn the box around |
@@ -205,7 +228,7 @@ Choose the folder that contains the console folders, not the folder of a single 
 <details>
 <summary><b>A game starts in the wrong emulator</b></summary>
 
-Select the game, press **X** and find “Launch with”. The choice is remembered for the whole console. The same setting is in **Settings → Games → Emulators per console**.
+Select the game, press **X** and find “Launch with”. The choice is remembered for the whole console, and for PC games for the whole folder with shortcuts. The same setting is in **Settings → Games → Emulators per console**.
 
 </details>
 
@@ -283,7 +306,8 @@ The launcher goes online only for box art, descriptions, achievements, updates a
 | connectivitycheck.gstatic.com, cloudflare.com | if the achievements server didn't answer: whether there is internet at all. The request carries no data |
 | pro.retrohome-pro.workers.dev | anonymous statistics, the help page, Pro sign-in and subscription check |
 | patreon.com, boosty.to | Pro only: subscribing and signing in. The launcher doesn't see your password or email. The server keeps the member number, a key to renew the check, the end date of the subscription and up to 3 anonymous device numbers |
-| images.launchbox-app.com, store.steampowered.com | 3D room: pictures of discs and cartridges, screenshots for the back of the box |
+| store.steampowered.com, api.steampowered.com, shared.akamai.steamstatic.com | box art, screenshots and descriptions of PC games, screenshots for the back of the box in the 3D room. Only the number or the title of a game is sent |
+| images.launchbox-app.com | box art and screenshots of PC games that are not on Steam, and in the 3D room pictures of discs and cartridges, backs of boxes, game logos and art |
 | api.open-meteo.com, geocoding-api.open-meteo.com, date.nager.at | 3D room: the weather outside the window, if you set a city, and holidays in the calendar |
 
 </details>
@@ -294,7 +318,8 @@ The launcher goes online only for box art, descriptions, achievements, updates a
 - [Wikipedia](https://www.wikipedia.org) and [Wikidata](https://www.wikidata.org): descriptions (CC BY-SA) and facts (CC0).
 - [RetroAchievements](https://retroachievements.org) and [rcheevos](https://github.com/RetroAchievements/rcheevos): achievements and the rules for recognizing game files.
 - [tinfoil.media](https://tinfoil.media) and [GameTDB](https://www.gametdb.com): data and boxes of Switch games.
-- [LaunchBox Games Database](https://gamesdb.launchbox-app.com): pictures of discs and cartridges for the 3D room.
+- [Steam](https://store.steampowered.com): box art, screenshots and short descriptions of PC games.
+- [LaunchBox Games Database](https://gamesdb.launchbox-app.com): box art and screenshots of PC games that are not on Steam, pictures of discs and cartridges, backs of boxes, game logos and art for the 3D room.
 - [Open-Meteo](https://open-meteo.com): the weather outside the window of the 3D room (CC BY 4.0).
 
 The names of consoles, emulators and games belong to their owners. Retro Home is not affiliated with them.
