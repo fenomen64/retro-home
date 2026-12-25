@@ -301,6 +301,6 @@ The names of consoles, emulators and games belong to their owners. Retro Home is
 
 ## License
 
-You may download and install Retro Home free of charge. Since version 1.0 it is closed-source: the code is not published and the terms are in [LICENSE](LICENSE). Versions up to 0.63 were released under the GNU GPL v3.0: their code stays in the history of this repository (tag `v0.63` and earlier) under the GPL.
+You may download and install Retro Home free of charge. Since version 1.0 it is closed-source: the code is not published and the terms are in [LICENSE](LICENSE). Versions up to 0.63 were released under the GNU GPL v3.0: their code stays in the history of this repository ([tag `v0.63`](https://github.com/fenomen64/retro-home/tree/v0.63) and earlier) under the GPL.
 
 Third-party libraries, fonts and sounds and their licenses are listed in the launcher: **Settings → Data and network → Licenses**.
