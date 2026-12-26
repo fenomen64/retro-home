@@ -5,8 +5,8 @@
 **Retro Home turns an Android handheld into a console and a phone in one.** Hold it sideways and your games are there with box art. Turn it upright and it is a normal home screen with apps, folders and widgets.
 
 <p align="center">
-  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.24/RetroHome-1.0.24.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
-  Version <!-- version -->1.0.24<!-- /version -->, about 77 MB. Free, no ads.<br>
+  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.25/RetroHome-1.0.25.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
+  Version <!-- version -->1.0.25<!-- /version -->, about 79 MB. Free, no ads.<br>
   <a href="https://github.com/fenomen64/retro-home/releases">All versions and what's new in them</a>
 </p>
 
@@ -71,7 +71,7 @@ While a game starts, the screen plays the console's launch screen. You can put y
 
 <p align="center"><img src="docs/page/panel-en.webp" alt="The in-game panel in different styles"></p>
 
-Swipe from the edge of the screen and you get brightness, volume, performance, fan, screen recording, music and your own button right next to the game. There is also an FPS counter and temperatures. Choose from 15 looks.
+Swipe from the edge of the screen and you get brightness, volume, screen recording, memory cleanup, music and your own button right next to the game, and on the Retroid Pocket also performance and fan controls. There is an FPS counter and temperatures too. Choose from 15 looks.
 
 ### Stick lights
 
@@ -88,9 +88,10 @@ Turn it on in the settings once and it works by itself: a game starts, the handh
 | What | Where |
 |---|---|
 | 3D room | Any handheld, phone or tablet that runs the launcher. It can be slow on weak devices, then the launcher goes back to the normal view by itself |
-| Stick lights, panel, game mode | Handhelds with Android 11 or newer where the launcher has found stick lights. Tested on the Retroid Pocket G2. According to their specs, the Retroid Pocket 5, Mini V2, Flip 2, AYN Odin 2 Portal and Thor should work too, but the author hasn't tested them |
+| In-game panel, FPS counter | Handhelds, phones and tablets with Android 11 or newer. The performance and fan buttons are there only if the launcher has found stick lights |
+| Stick lights, game mode | Handhelds with Android 11 or newer where the launcher has found stick lights. According to their specs, the Retroid Pocket 5, Mini V2, Flip 2, AYN Odin 2 Portal and Thor should work, but the author hasn't tested them |
 
-If you have another model, use the free week to check that everything works.
+The author tests Pro on the Retroid Pocket G2. If you have another handheld, a phone or a tablet, use the free week to check that everything works.
 
 ### How to turn it on
 
@@ -100,11 +101,11 @@ If you have another model, use the free week to check that everything works.
 
 One subscription works on 3 devices. There is also a [Boosty](https://boosty.to/retrohome) page, this way is still being tested. In some countries Patreon, Boosty and the subscription server only open through a VPN.
 
-Stick lights, the panel and game mode need “Wireless debugging” turned on once on the handheld itself, and the launcher shows how to do it. No computer and no root needed.
+Stick lights, the panel and game mode need “Wireless debugging” turned on once on the device itself, and the launcher shows how to do it. No computer and no root needed. [Why it is needed](#questions-and-answers).
 
 ## Install
 
-1. Download [RetroHome-1.0.24.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.24/RetroHome-1.0.24.apk) to your handheld and open the file.
+1. Download [RetroHome-1.0.25.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.25/RetroHome-1.0.25.apk) to your handheld and open the file.
 2. Android asks whether the browser may install apps: allow it. Retro Home is not on Google Play, so Play Protect may warn you that it doesn't know the app. [How to check that the file is genuine](#questions-and-answers).
 3. Open Retro Home and go through the setup wizard.
 
@@ -272,6 +273,15 @@ Download the launcher only from this page. All versions are signed with the same
 </details>
 
 <details>
+<summary><b>Why does the panel need “Wireless debugging”?</b></summary>
+
+Android doesn't tell normal apps how many frames a game draws and doesn't let them switch Wi‑Fi and Bluetooth. So the launcher pairs once with debugging on the device itself and sends commands only to it. If you don't need the panel, leave debugging off: games, box art and the 3D room work without it.
+
+Some banking apps don't open while debugging is on. Turn it off in Developer options before you use them, then turn it on again.
+
+</details>
+
+<details>
 <summary><b>I can't sign in to Pro</b></summary>
 
 If the sign-in button does nothing or there is no connection to the server, turn on a VPN and try again: in some countries Patreon, Boosty and the subscription server don't open without it. Still no luck? Write to the author.
@@ -304,11 +314,10 @@ The launcher goes online only for box art, descriptions, achievements, updates a
 | api.github.com, github.com, release-assets.githubusercontent.com | launcher updates: a check for a new version every couple of minutes, and the download when you ask for it. Only the launcher version is sent. The check can be turned off in Settings → Update |
 | retroachievements.org, media.retroachievements.org | achievements, if you have added your account: the key is sent only there. Also a check that their server works, if “Watch RetroAchievements” is on |
 | connectivitycheck.gstatic.com, cloudflare.com | if the achievements server didn't answer: whether there is internet at all. The request carries no data |
-| pro.retrohome-pro.workers.dev | anonymous statistics, the help page, Pro sign-in and subscription check |
+| pro.retrohome-pro.workers.dev | anonymous statistics, the help page, Pro sign-in and subscription check. If you set a city in the 3D room, the weather outside the window too: only the location, accurate to 10 km, is sent |
 | patreon.com, boosty.to | Pro only: subscribing and signing in. The launcher doesn't see your password or email. The server keeps the member number, a key to renew the check, the end date of the subscription and up to 3 anonymous device numbers |
 | store.steampowered.com, api.steampowered.com, shared.akamai.steamstatic.com | box art, screenshots and descriptions of PC games, screenshots for the back of the box in the 3D room. Only the number or the title of a game is sent |
 | images.launchbox-app.com | box art and screenshots of PC games that are not on Steam, and in the 3D room pictures of discs and cartridges, backs of boxes, game logos and art |
-| api.open-meteo.com, geocoding-api.open-meteo.com, date.nager.at | 3D room: the weather outside the window, if you set a city, and holidays in the calendar |
 
 </details>
 
@@ -320,7 +329,8 @@ The launcher goes online only for box art, descriptions, achievements, updates a
 - [tinfoil.media](https://tinfoil.media) and [GameTDB](https://www.gametdb.com): data and boxes of Switch games.
 - [Steam](https://store.steampowered.com): box art, screenshots and short descriptions of PC games.
 - [LaunchBox Games Database](https://gamesdb.launchbox-app.com): box art and screenshots of PC games that are not on Steam, pictures of discs and cartridges, backs of boxes, game logos and art for the 3D room.
-- [Open-Meteo](https://open-meteo.com): the weather outside the window of the 3D room (CC BY 4.0).
+- [MET Norway](https://www.met.no/en), the Norwegian Meteorological Institute: the weather outside the window of the 3D room (CC BY 4.0).
+- [GeoNames](https://www.geonames.org): the city list for the weather (CC BY 4.0). [holidays](https://github.com/vacanza/holidays): holidays in the room calendar (MIT).
 
 The names of consoles, emulators and games belong to their owners. Retro Home is not affiliated with them.
 
