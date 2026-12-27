@@ -6,8 +6,8 @@
 **Retro Home превращает Android-приставку в консоль и телефон сразу.** Держите её горизонтально, и перед вами игры с обложками. Повернули вертикально, и это обычный домашний экран с приложениями, папками и виджетами.
 
 <p align="center">
-  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.26/RetroHome-1.0.26.apk"><img src="docs/page/download-ru.webp" width="380" alt="Скачать Retro Home"></a><br>
-  Версия <!-- version -->1.0.26<!-- /version -->, около 85 МБ. Бесплатно и без рекламы.<br>
+  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.27/RetroHome-1.0.27.apk"><img src="docs/page/download-ru.webp" width="380" alt="Скачать Retro Home"></a><br>
+  Версия <!-- version -->1.0.27<!-- /version -->, около 85 МБ. Бесплатно и без рекламы.<br>
   <a href="https://github.com/fenomen64/retro-home/releases">Все версии и что в них нового</a>
 </p>
 
@@ -108,7 +108,7 @@
 
 ## Установка
 
-1. Скачайте на приставку [RetroHome-1.0.26.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.26/RetroHome-1.0.26.apk) и откройте файл.
+1. Скачайте на приставку [RetroHome-1.0.27.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.27/RetroHome-1.0.27.apk) и откройте файл.
 2. Android спросит, можно ли устанавливать приложения из браузера: разрешите. Retro Home нет в Google Play, поэтому Play Защита может предупредить, что не знает это приложение. [Как проверить, что файл настоящий](#частые-вопросы).
 3. Откройте Retro Home и пройдите мастер настройки.
 
