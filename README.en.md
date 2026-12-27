@@ -5,8 +5,8 @@
 **Retro Home turns an Android handheld into a console and a phone in one.** Hold it sideways and your games are there with box art. Turn it upright and it is a normal home screen with apps, folders and widgets.
 
 <p align="center">
-  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.25/RetroHome-1.0.25.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
-  Version <!-- version -->1.0.25<!-- /version -->, about 79 MB. Free, no ads.<br>
+  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.26/RetroHome-1.0.26.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
+  Version <!-- version -->1.0.26<!-- /version -->, about 85 MB. Free, no ads.<br>
   <a href="https://github.com/fenomen64/retro-home/releases">All versions and what's new in them</a>
 </p>
 
@@ -19,6 +19,8 @@ You need Android 10 or newer and a 64-bit processor. The launcher contains no ga
 <p align="center"><img src="docs/page/console-en.webp" alt="Games with box art sorted by console, a game page and one-button launch"></p>
 
 - **Finds games by itself.** Show it your folder once and it sorts the games by console: it knows more than 30, from the NES to the PlayStation 3. Box art, descriptions, genre and year come from the internet and stay on the device.
+- **Full-screen art.** The bright art of the selected game fills the screen behind it. Press up or down, and the covers fold into a column at the edge of the screen to leave it in view. Well-known games have several arts: open **X → Game pictures → Background**, browse and pick your own. You can show screenshots instead, or nothing: **Settings → Appearance → Background behind the game**.
+- **The box art you like.** The same **X → Game pictures** screen has the box art of the game from every database the launcher uses: editions of different countries and fan art. A picture from your own file works too, for the box art and for the background. The launcher removes empty margins by itself and shows the whole picture, and you can bring back the one it found at any time. The **Shape** tab sets the cards of the whole console: for the SNES, for example, like the boxes sold in the US or in Japan.
 - **Starts a game with one button** in the right emulator. It knows more than 70 emulators and tries to connect unfamiliar ones by itself. [Full list](#where-to-put-games).
 - **Not only emulators.** PC games from GameNative, DroidDeck and Winlator and console games ported to Android stand next to the rest, each with its own console. [How to add them](#pc-games).
 - **Game page:** description, your play time, disc selection, [RetroAchievements](https://retroachievements.org) progress.
@@ -61,7 +63,7 @@ Everything above is free. Pro adds a 3D room, an in-game panel, stick lights and
 
 A room with shelves instead of rows of games. The shelves hold consoles and boxes of your games: take a box, turn it around, open it and put the disc into the console next to the TV. Outside the window there is the weather in your city and the real time of day.
 
-The box art fills the whole box, and you choose what is on the back: the original back as sold in stores, a pattern of the game's logo or a picture from the game. The pattern and the picture come with a description and screenshots. If a game has no original back, the pattern or the picture replaces it, and that is your choice too. Set it for all games in **Settings → Retro Home Pro → 3D room → Back of the boxes**, or for a single game with ◀▶ on its flipped box.
+The box art fills the whole box, and you choose what is on the back: the original back as sold in stores, a pattern of the game's logo or a picture from the game. The pattern and the picture come with a description and screenshots. If a game has no original back, the pattern or the picture replaces it, and that is your choice too. Set it for all games in **Settings → Retro Home Pro → 3D room → Back of the boxes**, or for a single game with ◀▶ on its flipped box. A single game can also have your own picture there: open **Game pictures → Box back** in the game menu, and the launcher fits it to the box. You can also choose the shape of the boxes for each console: **Game pictures → Shape**.
 
 While a game starts, the screen plays the console's launch screen. You can put your own there instead: a picture, a GIF or a video with sound up to 30 seconds long, separately for each console. You can make a quiet clip louder or speed up a long one, and the file itself doesn't change. Choose your launch screen in **Settings → Retro Home Pro → 3D room → Custom launch screens** or right in the room: walk up to the TV or the computer and press Y to see all consoles at once. The file is copied into the launcher and stays on your device.
 
@@ -105,7 +107,7 @@ Stick lights, the panel and game mode need “Wireless debugging” turned on on
 
 ## Install
 
-1. Download [RetroHome-1.0.25.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.25/RetroHome-1.0.25.apk) to your handheld and open the file.
+1. Download [RetroHome-1.0.26.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.26/RetroHome-1.0.26.apk) to your handheld and open the file.
 2. Android asks whether the browser may install apps: allow it. Retro Home is not on Google Play, so Play Protect may warn you that it doesn't know the app. [How to check that the file is genuine](#questions-and-answers).
 3. Open Retro Home and go through the setup wizard.
 
@@ -206,7 +208,7 @@ Switch games from **Peanuts Native** appear by themselves too: in its settings o
 
 | Button | In the game list | In the 3D room |
 |---|---|---|
-| **D-pad or stick** | choose a game | choose a shelf or a box, change the back of a box |
+| **D-pad or stick** | left and right: choose a game, up and down: put games in a column | choose a shelf or a box, change the back of a box |
 | **A** | open | go to a shelf, take a box, play |
 | **B** | back | back |
 | **X** | game menu | turn the box around |
@@ -236,7 +238,13 @@ Select the game, press **X** and find “Launch with”. The choice is remembere
 <details>
 <summary><b>No box art, or it belongs to another game</b></summary>
 
-On the game press **X → Fix title** and type the real name of the game: the launcher will look for the box art and description again. If there is no box art at all, open **Settings → Data and network → Connection check** to see which site doesn't respond.
+You can choose the box art yourself: **X → Game pictures** shows what the databases have, and a picture from a file goes there too.
+
+On the game press **X → Fix title** and type the real name of the game: the launcher will look for the box art and description again.
+
+You get more box art by connecting SteamGridDB, a site where players draw it: **Settings → Data and network → Cover sources**. It needs your own key, which is free, and the launcher shows where to get it. The same screen lists the databases the launcher searches and their order.
+
+If there is no box art at all, open **Settings → Data and network → Connection check** to see which site doesn't respond.
 
 </details>
 
@@ -292,7 +300,7 @@ If the sign-in button does nothing or there is no connection to the server, turn
 
 Questions, bugs and ideas: Telegram [@fenomen63](https://t.me/fenomen63), Discord `fenomen63`. The launcher itself has **Settings → Report a problem**.
 
-Please mention your handheld model, the launcher version and what you did before the problem. If it is about box art, the report from **Settings → Data and network → Covers and descriptions diagnostics** helps a lot.
+Please mention your handheld model, the launcher version and what you did before the problem. If box art is missing, a game does not start or the launcher crashed, the report from **Settings → Data and network → Diagnostics** helps a lot.
 
 ## Privacy
 
@@ -317,7 +325,9 @@ The launcher goes online only for box art, descriptions, achievements, updates a
 | pro.retrohome-pro.workers.dev | anonymous statistics, the help page, Pro sign-in and subscription check. If you set a city in the 3D room, the weather outside the window too: only the location, accurate to 10 km, is sent |
 | patreon.com, boosty.to | Pro only: subscribing and signing in. The launcher doesn't see your password or email. The server keeps the member number, a key to renew the check, the end date of the subscription and up to 3 anonymous device numbers |
 | store.steampowered.com, api.steampowered.com, shared.akamai.steamstatic.com | box art, screenshots and descriptions of PC games, screenshots for the back of the box in the 3D room. Only the number or the title of a game is sent |
-| images.launchbox-app.com | box art and screenshots of PC games that are not on Steam, and in the 3D room pictures of discs and cartridges, backs of boxes, game logos and art |
+| images.launchbox-app.com | box art of games, art behind the games, screenshots of PC games that are not on Steam, and in the 3D room pictures of discs and cartridges, backs of boxes, game logos and art |
+| api.neoassets.dev, cdn.neoassets.dev | box art, screenshots and art of games that the first two databases do not have. The console, the title of the game, the name of its file and your key, if you have connected one, are sent |
+| www.steamgriddb.com, cdn2.steamgriddb.com | only if you have connected SteamGridDB: box art and backgrounds from players. Your key and the title of the game are sent |
 
 </details>
 
@@ -328,7 +338,8 @@ The launcher goes online only for box art, descriptions, achievements, updates a
 - [RetroAchievements](https://retroachievements.org) and [rcheevos](https://github.com/RetroAchievements/rcheevos): achievements and the rules for recognizing game files.
 - [tinfoil.media](https://tinfoil.media) and [GameTDB](https://www.gametdb.com): data and boxes of Switch games.
 - [Steam](https://store.steampowered.com): box art, screenshots and short descriptions of PC games.
-- [LaunchBox Games Database](https://gamesdb.launchbox-app.com): box art and screenshots of PC games that are not on Steam, pictures of discs and cartridges, backs of boxes, game logos and art for the 3D room.
+- [LaunchBox Games Database](https://gamesdb.launchbox-app.com): box art and game art, screenshots of PC games that are not on Steam, and for the 3D room pictures of discs and cartridges, backs of boxes and logos.
+- [NeoAssets](https://neoassets.dev): boxes, screenshots and art of rare games. [SteamGridDB](https://www.steamgriddb.com): box art and backgrounds drawn by players.
 - [MET Norway](https://www.met.no/en), the Norwegian Meteorological Institute: the weather outside the window of the 3D room (CC BY 4.0).
 - [GeoNames](https://www.geonames.org): the city list for the weather (CC BY 4.0). [holidays](https://github.com/vacanza/holidays): holidays in the room calendar (MIT).
 

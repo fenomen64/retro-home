@@ -11,7 +11,7 @@
 - модель устройства и версия Android;
 - версия лаунчера, она есть в настройках;
 - что вы делали, чего ждали и что вышло, лучше со снимком экрана;
-- если дело в обложке или описании, отчёт из **Настройки → Данные и сеть → Диагностика обложек и описаний**.
+- если нет обложки, не запускается игра или вылетел лаунчер, отчёт из **Настройки → Данные и сеть → Диагностика**.
 
 ## Предложить идею
 
@@ -40,7 +40,7 @@ What helps to find the cause faster:
 - your device model and Android version;
 - the launcher version, you can see it in the settings;
 - what you did, what you expected and what happened, a screenshot helps a lot;
-- if it is about box art or a description, the report from **Settings → Data and network → Covers and descriptions diagnostics**.
+- if box art is missing, a game does not start or the launcher crashed, the report from **Settings → Data and network → Diagnostics**.
 
 ## Suggest an idea
 
