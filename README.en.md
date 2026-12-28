@@ -5,8 +5,8 @@
 **Retro Home turns an Android handheld into a console and a phone in one.** Hold it sideways and your games are there with box art. Turn it upright and it is a normal home screen with apps, folders and widgets.
 
 <p align="center">
-  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.27/RetroHome-1.0.27.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
-  Version <!-- version -->1.0.27<!-- /version -->, about 85 MB. Free, no ads.<br>
+  <a href="https://github.com/fenomen64/retro-home/releases/download/v1.0.28/RetroHome-1.0.28.apk"><img src="docs/page/download-en.webp" width="380" alt="Download Retro Home"></a><br>
+  Version <!-- version -->1.0.28<!-- /version -->, about 85 MB. Free, no ads.<br>
   <a href="https://github.com/fenomen64/retro-home/releases">All versions and what's new in them</a>
 </p>
 
@@ -107,7 +107,7 @@ Stick lights, the panel and game mode need “Wireless debugging” turned on on
 
 ## Install
 
-1. Download [RetroHome-1.0.27.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.27/RetroHome-1.0.27.apk) to your handheld and open the file.
+1. Download [RetroHome-1.0.28.apk](https://github.com/fenomen64/retro-home/releases/download/v1.0.28/RetroHome-1.0.28.apk) to your handheld and open the file.
 2. Android asks whether the browser may install apps: allow it. Retro Home is not on Google Play, so Play Protect may warn you that it doesn't know the app. [How to check that the file is genuine](#questions-and-answers).
 3. Open Retro Home and go through the setup wizard.
 
